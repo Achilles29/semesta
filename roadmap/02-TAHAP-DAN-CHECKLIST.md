@@ -4,6 +4,9 @@ Status per 24 November 2026. Centang setiap hasil secara terpisah. Urutan bergan
 
 ## Paket lanjutan aktif — Day 3, starter pack dan audit admin
 
+- [x] `ADM-04-impl / server worktree` Sebelas menu admin mendapat URL, method controller dan file view sendiri. `Admin::index()` hanya mengalihkan tautan lama `?view=`; autentikasi memakai helper bersama. Layout header/sidebar dipakai bersama, sedangkan setiap respons merender satu partial halaman dan modul JavaScript sesuai halaman. Sidebar dikelompokkan, menu ponsel menjadi drawer, layout header/kartu/filter diperbaiki. URL Log pengunjung tetap `/admin/visitors` pada periode baku 30 hari; filter 7/90 hari hanya berada di halaman itu. Build, fixture enam base URL, tes panel terkait dan tangkapan layar Chrome headless desktop/ponsel lulus pada worktree; belum rilis domain.
+- [ ] `ADM-04-qa / pemilik + server` Setelah paket diterbitkan, buka tiap URL dengan sesi admin nyata pada HP/desktop; uji login langsung ke halaman, menu drawer, filter yang tidak terbawa ke menu lain, refresh/back, Studio Avatar, peta 3D, produksi, dan halaman data. Kriteria selesai: seluruh 11 halaman dapat dipakai tanpa overflow/aksi tersembunyi dan waktu buka halaman ringan dapat diterima pemilik.
+
 - [x] `K-03e-impl / lokal` R3 penuh terpasang: 33 shot/113,48 detik, 21 dialog (3 narator), Oke Gas kontinu 20 detik, insert rumah Demian, Sari memandu demo game bertahap dan punchline Climenzo. Tes episode/migrasi R2/edit manual serta regresi Day 1/Day 2/UI lulus. Rincian verifikasi di handover.
 - [ ] `K-03e-qa / pemilik + server` Dengarkan mix/intonasi, tonton gerak di browser dan MP4 penuh, uji fitur yang dipromosikan pada server. Demo antarmuka episode adalah simulasi, bukan bukti lulus pendaftaran/live chat di server.
 

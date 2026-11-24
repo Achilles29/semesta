@@ -21,6 +21,6 @@ assert.equal(host.querySelectorAll('[data-homes] tr').length,1);assert.match(hos
 input.value='<img src=x onerror=alert(1)>';input.dispatchEvent(new win.Event('input'));assert.equal(host.querySelectorAll('img').length,0);assert.equal(host.querySelectorAll('[data-homes] tr').length,0);
 mode='error';await panel.load();assert.match(host.textContent,/Sesi admin berakhir/);assert.equal(doc.querySelector('[data-database-status]').textContent,'STATUS BELUM TERKONFIRMASI');
 mode='pending';const late=panel.load();panel.dispose();pending({ok:true,json:async()=>({database:true,modules:{}})});await late;assert.equal(host.childElementCount,0);
-const template=readFileSync('application/views/admin.php','utf8');assert.doesNotMatch(template,/DATABASE AKTIF|semesta_nyasar|Lihat perubahan tata wilayah langsung/);
-assert.match(template,/bukan siteplan Jakartawa/);assert.match(template,/republikwkwkwk\.com/);
+const template=readFileSync('application/views/admin.php','utf8');const worldPage=readFileSync('application/views/admin_pages/world.php','utf8');const overviewPage=readFileSync('application/views/admin_pages/overview.php','utf8');assert.doesNotMatch(template,/DATABASE AKTIF|semesta_nyasar|Lihat perubahan tata wilayah langsung/);
+assert.match(worldPage,/bukan siteplan Jakartawa/);assert.match(overviewPage,/republikwkwkwk\.com/);
 await win.happyDOM.close();console.log(`PASS admin concept: 48 reservations vs real accounts, 17 planned services, truthful starter status, fresh server availability, filter/XSS, errors and disposed-request guard (${requests} requests).`);

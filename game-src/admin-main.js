@@ -1,6 +1,3 @@
-import {mountAdminCityPlanner} from './admin-city-planner.js';
-import {createWorldAsset,getDefaultWorldScene,preloadWorldAssets,WORLD_ASSET_LIBRARY} from './world-assets-3d-v2.js';
-import {mountAvatarStudio} from './avatar-v15-studio.js';
 const $=selector=>document.querySelector(selector);
 const API_URL=window.SEMESTA_API_URL||new URL('api',document.baseURI).href;
 const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
@@ -27,7 +24,7 @@ async function initIdeasInbox() {
   };
   const render = () => {
     list.replaceChildren();
-    $('#ideasNavCount').textContent = String(ideas.length); $('#ideasPageCount').textContent = String(ideas.length); $('#overviewIdeaCount').textContent = String(ideas.length);
+    $('#ideasNavCount').textContent = String(ideas.length); $('#ideasPageCount').textContent = String(ideas.length); if ($('#overviewIdeaCount')) $('#overviewIdeaCount').textContent = String(ideas.length);
     const sources = [...new Set(ideas.map((idea) => String(idea.platform || '').trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b, 'id'));
     const chosenSource = sourceInitialized ? (sourceFilter.value || 'all') : (params.get('ideaSource') || 'all');
     sourceFilter.replaceChildren(new Option('Semua sumber', 'all'), ...sources.map((source) => new Option(source, source)));
@@ -79,10 +76,11 @@ async function initVisitorLogs() {
   const keys = { q: 'visitorQ', days: 'visitorDays', device: 'visitorDevice', traffic: 'visitorTraffic', from: 'visitorFrom', to: 'visitorTo' };
   const params = new URLSearchParams(location.search);
   Object.entries(controls).forEach(([key, control]) => { const saved = params.get(keys[key]); if (saved) control.value = saved; });
+  if (params.get('visitorDays') === '30') updateAdminQuery({visitorDays:null});
   const status = $('#visitorStatus'); let page = Math.max(1, Number(params.get('visitorPage')) || 1); let pages = 1; let debounce = 0; let requestId = 0;
   const setText = (selector, value) => { $(selector).textContent = value; };
   const addCell = (row, value, className = '') => { const cell = document.createElement('td'); if (className) cell.className = className; cell.textContent = value || '—'; row.append(cell); return cell; };
-  const syncUrl = () => updateAdminQuery({ visitorQ: controls.q.value.trim(), visitorDays: controls.days.value, visitorDevice: controls.device.value, visitorTraffic: controls.traffic.value, visitorFrom: controls.from.value, visitorTo: controls.to.value, visitorPage: page });
+  const syncUrl = () => updateAdminQuery({ visitorQ: controls.q.value.trim(), visitorDays: controls.days.value === '30' ? null : controls.days.value, visitorDevice: controls.device.value, visitorTraffic: controls.traffic.value, visitorFrom: controls.from.value, visitorTo: controls.to.value, visitorPage: page });
   const load = async () => {
     const thisRequest = ++requestId; status.textContent = 'Memuat log pengunjung…'; status.className = 'admin-list-status'; rows.replaceChildren();
     const query = new URLSearchParams({ resource: 'visitor_logs', days: controls.days.value, device: controls.device.value, traffic: controls.traffic.value, page: String(page) });
@@ -207,6 +205,7 @@ async function initWorldEditor() {
   const status = $('#worldSceneStatus');
   if (!canvas || canvas.dataset.ready) return;
   canvas.dataset.ready = '1';
+  const {createWorldAsset,getDefaultWorldScene,preloadWorldAssets,WORLD_ASSET_LIBRARY}=await import('./world-assets-3d-v2.js');
   const labels = Object.fromEntries(WORLD_ASSET_LIBRARY.map(([type, name]) => [type, name]));
   let editorReady = false; let editorFailed = false; let lastPaletteDragAt = 0;
   const icons = { road: '🛣️', house: '🏚️', house_village: '🏠', house_mid: '🏠', house_luxury: '🏡', school: '🏫', school_ruined: '🏚️', school_good: '🏫', mbg: '🍱', sppg: '🏥', kopdes: '🏪', market: '🥬', hall: '🏛️', office: '🏢', dpr_mpr: '🏛️', istana_negara: '🏰', river: '🌊', bridge: '🌉', rice_field: '🌾', crop_field: '🌱', car: '🚙', car_economy: '🚗', car_family: '🚙', car_luxury: '🚘', pickup: '🛻', truck: '🚚', bus: '🚌', motorcycle: '🏍️', tractor: '🚜', hand_tractor: '⚙️', combine_harvester: '🚜', tree: '🌳', tree_canopy: '🌳', forest: '🌲', forest_lush: '🌳', forest_burned: '🔥', chicken: '🐓', duck: '🦆', goat: '🐐', cow: '🐄', buffalo: '🐃', cat: '🐈', dog: '🐕', lamp: '💡' };
@@ -410,15 +409,11 @@ async function initWorldEditor() {
   render();
 }
 
-function initAdminNavigation() {
-  const view = new URLSearchParams(location.search).get('view') || 'overview';
-  window.semestaAdminNavigate?.(view, 'restore');
-}
-
 async function initObjectGallery() {
   const canvas = $('#objectGalleryCanvas');
   const grid = $('#objectGalleryGrid');
   if (!canvas || !grid) return;
+  const {createWorldAsset,preloadWorldAssets,WORLD_ASSET_LIBRARY}=await import('./world-assets-3d-v2.js');
   const search = $('#objectGallerySearch');
   const groupFilter = $('#objectGalleryFilter');
   const count = $('#objectGalleryCount');
@@ -568,11 +563,36 @@ function initProductionStudio() {
 }
 
 async function initAvatarStudio() {
+  const {mountAvatarStudio}=await import('./avatar-v15-studio.js');
   return mountAvatarStudio(document.querySelector('#adminView-avatars'), API_URL);
+}
+
+async function initSettingsStatus(){
+  const pill=$('[data-database-status]');if(!pill)return;
+  try{
+    const response=await fetch(`${API_URL}?resource=admin_operations`,{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
+    const data=await response.json();
+    if(!response.ok||data.database!==true||!data.modules)throw Error('Status belum terkonfirmasi.');
+    pill.textContent='DATABASE TERHUBUNG';
+  }catch{pill.textContent='STATUS BELUM TERKONFIRMASI';}
 }
 
 
 // Only the authenticated admin template loads this entry.
 if(document.body.classList.contains('admin-body')){
-  initAdminNavigation();initSharedWorldAdmin();initDevelopmentAdmin();initProductionStudio();initAvatarStudio();mountAdminCityPlanner($('#adminCityPlanner'),{apiUrl:API_URL});let labStarted=false;$('#legacyWorldLab')?.addEventListener('toggle',e=>{if(e.target.open&&!labStarted){labStarted=true;initWorldEditor();}});initObjectGallery();initIdeasInbox();initCitizenDirectory();initVisitorLogs();initMailSettings();
+  const page=document.body.dataset.adminPage;
+  if(page==='overview')fetch(`${API_URL}?resource=ideas`,{credentials:'same-origin',cache:'no-store'}).then(r=>r.json()).then(ideas=>{if(Array.isArray(ideas)){$('#overviewIdeaCount').textContent=String(ideas.length);$('#ideasNavCount').textContent=String(ideas.length);}}).catch(()=>{});
+  if(page==='avatars')void initAvatarStudio().catch(error=>{$('#adminView-avatars').textContent=`Studio Avatar belum dapat dibuka: ${error.message}`;});
+  if(page==='world'){
+    import('./admin-city-planner.js').then(({mountAdminCityPlanner})=>mountAdminCityPlanner($('#adminCityPlanner'),{apiUrl:API_URL})).catch(error=>{$('#adminCityPlanner').textContent=`Denah belum dapat dibuka: ${error.message}`;});
+    let labStarted=false;$('#legacyWorldLab')?.addEventListener('toggle',e=>{if(e.target.open&&!labStarted){labStarted=true;void initWorldEditor().catch(error=>{$('#worldSceneStatus').textContent=`Laboratorium belum dapat dibuka: ${error.message}`;});}});
+  }
+  if(page==='shared-world')initSharedWorldAdmin();
+  if(page==='development')initDevelopmentAdmin();
+  if(page==='production')initProductionStudio();
+  if(page==='objects')void initObjectGallery().catch(error=>{$('#objectGalleryCount').textContent=`Galeri belum dapat dibuka: ${error.message}`;});
+  if(page==='ideas')void initIdeasInbox();
+  if(page==='citizens')void initCitizenDirectory();
+  if(page==='visitors')void initVisitorLogs();
+  if(page==='settings'){void initSettingsStatus();void initMailSettings();}
 }

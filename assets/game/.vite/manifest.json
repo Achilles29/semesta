@@ -1,62 +1,142 @@
 {
+  "../semesta/node_modules/@mediabunny/aac-encoder/dist/bundles/mediabunny-aac-encoder.mjs": {
+    "file": "assets/mediabunny-aac-encoder-BL242gcb.js",
+    "name": "mediabunny-aac-encoder",
+    "src": "../semesta/node_modules/@mediabunny/aac-encoder/dist/bundles/mediabunny-aac-encoder.mjs",
+    "isDynamicEntry": true,
+    "imports": [
+      "_three.module-VqYmqyiZ.js",
+      "../semesta/node_modules/mediabunny/dist/modules/src/index.js",
+      "_preload-helper-CRzLMJPS.js"
+    ],
+    "dynamicImports": [
+      "__vite-browser-external"
+    ]
+  },
+  "../semesta/node_modules/mediabunny/dist/modules/src/index.js": {
+    "file": "assets/src-QsrwPFYz.js",
+    "name": "src",
+    "src": "../semesta/node_modules/mediabunny/dist/modules/src/index.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_three.module-VqYmqyiZ.js"
+    ]
+  },
   "__vite-browser-external": {
-    "file": "assets/__vite-browser-external-CYarHYxD.js",
+    "file": "assets/__vite-browser-external-CqTG6G3J.js",
     "name": "__vite-browser-external",
     "src": "__vite-browser-external",
     "isDynamicEntry": true,
     "imports": [
-      "node_modules/mediabunny/dist/modules/src/index.js"
+      "../semesta/node_modules/mediabunny/dist/modules/src/index.js"
     ]
   },
-  "_preload-helper-C3evpBF1.js": {
-    "file": "assets/preload-helper-C3evpBF1.js",
-    "name": "preload-helper",
+  "_avatar-catalog-thumbnails-9GNoDvjg.js": {
+    "file": "assets/avatar-catalog-thumbnails-9GNoDvjg.js",
+    "name": "avatar-catalog-thumbnails",
     "imports": [
-      "_rolldown-runtime-COiEfhsA.js"
+      "_avatar-runtime-B0DdHfEa.js",
+      "_three.module-VqYmqyiZ.js"
     ]
   },
-  "_republic-capital-scene-C4r_LPkj.js": {
-    "file": "assets/republic-capital-scene-C4r_LPkj.js",
+  "_avatar-runtime-B0DdHfEa.js": {
+    "file": "assets/avatar-runtime-B0DdHfEa.js",
+    "name": "avatar-runtime",
+    "imports": [
+      "_three.module-VqYmqyiZ.js",
+      "_citizen-roster-BHauQvJI.js"
+    ]
+  },
+  "_citizen-roster-BDE-hLIw.js": {
+    "file": "assets/citizen-roster-BDE-hLIw.js",
+    "name": "citizen-roster",
+    "imports": [
+      "_citizen-roster-BHauQvJI.js"
+    ]
+  },
+  "_citizen-roster-BHauQvJI.js": {
+    "file": "assets/citizen-roster-BHauQvJI.js",
+    "name": "citizen-roster"
+  },
+  "_citizen-story-homes-BY4_b7-o.js": {
+    "file": "assets/citizen-story-homes-BY4_b7-o.js",
+    "name": "citizen-story-homes"
+  },
+  "_civic-development-layout-4kTYNL4H.js": {
+    "file": "assets/civic-development-layout-4kTYNL4H.js",
+    "name": "civic-development-layout",
+    "imports": [
+      "_citizen-story-homes-BY4_b7-o.js"
+    ]
+  },
+  "_preload-helper-CRzLMJPS.js": {
+    "file": "assets/preload-helper-CRzLMJPS.js",
+    "name": "preload-helper"
+  },
+  "_production-props-6c4D9e-3.js": {
+    "file": "assets/production-props-6c4D9e-3.js",
+    "name": "production-props",
+    "imports": [
+      "_three.module-VqYmqyiZ.js"
+    ]
+  },
+  "_republic-capital-scene-EX2gGd0X.js": {
+    "file": "assets/republic-capital-scene-EX2gGd0X.js",
     "name": "republic-capital-scene",
     "imports": [
-      "_preload-helper-C3evpBF1.js"
+      "_three.module-VqYmqyiZ.js",
+      "_citizen-story-homes-BY4_b7-o.js"
     ],
     "assets": [
       "assets/bgn-logo-official-CNL6oYL0.png"
     ]
   },
-  "_rolldown-runtime-COiEfhsA.js": {
-    "file": "assets/rolldown-runtime-COiEfhsA.js",
-    "name": "rolldown-runtime"
-  },
   "_signature-homes-D0aYZ5-3.js": {
     "file": "assets/signature-homes-D0aYZ5-3.js",
     "name": "signature-homes"
   },
+  "_three.module-VqYmqyiZ.js": {
+    "file": "assets/three.module-VqYmqyiZ.js",
+    "name": "three.module"
+  },
+  "game-src/admin-city-planner.js": {
+    "file": "assets/admin-city-planner-BFJnlUH3.js",
+    "name": "admin-city-planner",
+    "src": "game-src/admin-city-planner.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_citizen-story-homes-BY4_b7-o.js",
+      "_civic-development-layout-4kTYNL4H.js",
+      "_signature-homes-D0aYZ5-3.js"
+    ]
+  },
   "game-src/admin-development.js": {
-    "file": "assets/admin-development-kco5iUpz.js",
+    "file": "assets/admin-development-DWwdPYD2.js",
     "name": "admin-development",
     "src": "game-src/admin-development.js",
     "isDynamicEntry": true,
     "imports": [
-      "_preload-helper-C3evpBF1.js",
-      "game-src/admin-main.js"
+      "_citizen-story-homes-BY4_b7-o.js",
+      "_citizen-roster-BDE-hLIw.js",
+      "_civic-development-layout-4kTYNL4H.js"
     ]
   },
   "game-src/admin-main.js": {
-    "file": "assets/admin-Bst6X-My.js",
+    "file": "assets/admin-Rt6aGz-4.js",
     "name": "admin",
     "src": "game-src/admin-main.js",
     "isEntry": true,
     "imports": [
-      "_preload-helper-C3evpBF1.js",
-      "_signature-homes-D0aYZ5-3.js"
+      "_preload-helper-CRzLMJPS.js"
     ],
     "dynamicImports": [
-      "_preload-helper-C3evpBF1.js",
+      "game-src/world-assets-3d-v2.js",
+      "_three.module-VqYmqyiZ.js",
       "game-src/admin-world-state.js",
       "game-src/admin-development.js",
-      "game-src/production-studio.js"
+      "game-src/production-studio.js",
+      "game-src/avatar-v15-studio.js",
+      "game-src/admin-city-planner.js"
     ]
   },
   "game-src/admin-world-state.js": {
@@ -69,80 +149,90 @@
     "file": "assets/bgn-logo-official-CNL6oYL0.png",
     "src": "game-src/assets/bgn-logo-official.png"
   },
+  "game-src/avatar-v15-studio.js": {
+    "file": "assets/avatar-v15-studio-DPUAnTXy.js",
+    "name": "avatar-v15-studio",
+    "src": "game-src/avatar-v15-studio.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_three.module-VqYmqyiZ.js",
+      "_avatar-catalog-thumbnails-9GNoDvjg.js",
+      "_citizen-roster-BHauQvJI.js",
+      "_avatar-runtime-B0DdHfEa.js",
+      "_citizen-roster-BDE-hLIw.js",
+      "_production-props-6c4D9e-3.js"
+    ]
+  },
   "game-src/citizen-home.css": {
     "file": "assets/citizen-home-BiOjbeqm.css",
     "src": "game-src/citizen-home.css"
   },
   "game-src/main.js": {
-    "file": "assets/game-DspTRUL-.js",
+    "file": "assets/game-DzlWuXtv.js",
     "name": "game",
     "src": "game-src/main.js",
     "isEntry": true,
     "imports": [
-      "_preload-helper-C3evpBF1.js"
+      "_avatar-runtime-B0DdHfEa.js",
+      "_citizen-roster-BHauQvJI.js",
+      "_avatar-catalog-thumbnails-9GNoDvjg.js",
+      "_citizen-story-homes-BY4_b7-o.js",
+      "_preload-helper-CRzLMJPS.js"
     ],
     "dynamicImports": [
-      "_preload-helper-C3evpBF1.js",
+      "_three.module-VqYmqyiZ.js",
       "game-src/republic-openworld.js"
     ]
   },
   "game-src/production-studio.js": {
-    "file": "assets/production-studio-BnlyoQeH.js",
+    "file": "assets/production-studio-CslVmqNn.js",
     "name": "production-studio",
     "src": "game-src/production-studio.js",
     "isDynamicEntry": true,
     "imports": [
-      "_preload-helper-C3evpBF1.js",
-      "game-src/admin-main.js",
+      "_citizen-roster-BHauQvJI.js",
+      "_civic-development-layout-4kTYNL4H.js",
+      "_three.module-VqYmqyiZ.js",
+      "_avatar-runtime-B0DdHfEa.js",
       "_signature-homes-D0aYZ5-3.js",
-      "_republic-capital-scene-C4r_LPkj.js"
+      "_republic-capital-scene-EX2gGd0X.js",
+      "_citizen-story-homes-BY4_b7-o.js",
+      "_production-props-6c4D9e-3.js",
+      "_citizen-roster-BDE-hLIw.js",
+      "_preload-helper-CRzLMJPS.js"
     ],
     "dynamicImports": [
-      "node_modules/mediabunny/dist/modules/src/index.js",
-      "node_modules/@mediabunny/aac-encoder/dist/bundles/mediabunny-aac-encoder.mjs"
+      "../semesta/node_modules/mediabunny/dist/modules/src/index.js",
+      "../semesta/node_modules/@mediabunny/aac-encoder/dist/bundles/mediabunny-aac-encoder.mjs"
     ]
   },
   "game-src/republic-construction.css": {
-    "file": "assets/republic-construction-D84bOVJJ.css",
+    "file": "assets/republic-construction-CyqdzCqO.css",
     "src": "game-src/republic-construction.css"
   },
   "game-src/republic-openworld.js": {
-    "file": "assets/republic-openworld-BznyS5pw.js",
+    "file": "assets/republic-openworld-DxIEggeg.js",
     "name": "republic-openworld",
     "src": "game-src/republic-openworld.js",
     "isDynamicEntry": true,
     "imports": [
       "game-src/main.js",
-      "_preload-helper-C3evpBF1.js",
-      "_republic-capital-scene-C4r_LPkj.js",
-      "_signature-homes-D0aYZ5-3.js"
+      "_three.module-VqYmqyiZ.js",
+      "_citizen-roster-BHauQvJI.js",
+      "_republic-capital-scene-EX2gGd0X.js",
+      "_citizen-story-homes-BY4_b7-o.js",
+      "_signature-homes-D0aYZ5-3.js",
+      "_avatar-runtime-B0DdHfEa.js"
     ],
     "assets": [
-      "assets/republic-construction-D84bOVJJ.css",
+      "assets/republic-construction-CyqdzCqO.css",
       "assets/citizen-home-BiOjbeqm.css"
     ]
   },
-  "node_modules/@mediabunny/aac-encoder/dist/bundles/mediabunny-aac-encoder.mjs": {
-    "file": "assets/mediabunny-aac-encoder-B5bsc0LF.js",
-    "name": "mediabunny-aac-encoder",
-    "src": "node_modules/@mediabunny/aac-encoder/dist/bundles/mediabunny-aac-encoder.mjs",
-    "isDynamicEntry": true,
-    "imports": [
-      "_rolldown-runtime-COiEfhsA.js",
-      "node_modules/mediabunny/dist/modules/src/index.js",
-      "_preload-helper-C3evpBF1.js"
-    ],
-    "dynamicImports": [
-      "__vite-browser-external"
-    ]
-  },
-  "node_modules/mediabunny/dist/modules/src/index.js": {
-    "file": "assets/src-HcwaKfSh.js",
-    "name": "src",
-    "src": "node_modules/mediabunny/dist/modules/src/index.js",
-    "isDynamicEntry": true,
-    "imports": [
-      "_rolldown-runtime-COiEfhsA.js"
-    ]
+  "game-src/world-assets-3d-v2.js": {
+    "file": "assets/world-assets-3d-v2-DgRU4yDY.js",
+    "name": "world-assets-3d-v2",
+    "src": "game-src/world-assets-3d-v2.js",
+    "isDynamicEntry": true
   }
 }

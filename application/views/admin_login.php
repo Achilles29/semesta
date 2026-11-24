@@ -24,7 +24,7 @@
         <h1>Masuk sebagai<br>admin.</h1>
         <p class="login-copy">Gunakan username dan kata sandi akun admin yang terdaftar di server.</p>
         <?php if (!empty($error)): ?><div class="login-error" role="alert"><?= html_escape($error); ?></div><?php endif; ?>
-        <form method="post" action="<?= base_url('admin/'); ?>" autocomplete="on">
+        <form method="post" action="<?= site_url('admin/' . ($admin_page ?? 'overview')); ?>" autocomplete="on">
             <label>Nama pengguna<input name="username" autocomplete="username" required autofocus></label>
             <label>Kata sandi<input name="password" type="password" autocomplete="current-password" required></label>
             <button type="submit">MASUK KE PANEL ADMIN <span>↗</span></button>

@@ -1,5 +1,7 @@
 # Roadmap Republik Wkwkwk
 
+**Paket admin 25 November 2026 (branch kerja server):** navigasi 11 halaman dengan rute sendiri dan layout responsif sudah diimplementasikan serta dibuild di worktree terpisah. Checkout publik `main` tetap pada rilis Git sebelumnya sampai paket ini dipublikasikan. Status implementasi dan penerimaan terpisah di `ADM-04-impl/qa`, dengan rincian pada [audit admin](09-AUDIT-PANEL-ADMIN.md) dan [handover server](03-HANDOVER-SERVER.md).
+
 **Diperbarui 24 November 2026.** Acuan pengembangan game dan handover lokal–server. Konsep ini menggabungkan arahan pemilik proyek, gagasan server, serta kondisi kode pada baseline terbaru `5736160`. Paket revisi sinematik, lanskap dan usulan warga masih lokal; tidak ada push otomatis.
 
 **Arah game:** simulasi kehidupan warga multiplayer dengan pembangunan kota bersama. Pemain memiliki kehidupan, kemampuan, barang, dan rumah sendiri; kerja mereka juga mengubah republik. Three.js dan backend PHP/MySQL yang ada tetap dipakai untuk tahap pertama.

@@ -2,7 +2,7 @@
 
 Acuan kreatif untuk episode berikutnya, termasuk karakter, suara, template, dan pengembangan kamera sinematik: [Prompt acuan produksi konten](PROMPT_ACUAN_PRODUKSI_KONTEN.md).
 
-Halaman: `/admin/?view=production`. Produksi dan episode lengkap hanya tersedia di panel admin. Kunjungan baru membuka **Day 2 — Sudah Dibangun, Baru Ditanya**: 118,308 detik, 30 shot, Pasca dan seluruh 48 warga, serta 27 cue suara. Day 1 tetap tersedia melalui pilihan episode. Draf suntingan pengguna dipertahankan; draf bawaan yang belum diedit mengikuti revisi terbaru.
+Halaman: `/admin/production`. Tautan lama `/admin/?view=production` dialihkan ke halaman ini. Produksi dan episode lengkap hanya tersedia di panel admin. Kunjungan baru membuka **Day 3 R3 — Uangnya Warga, Jasanya Presiden**: sekitar 113,48 detik, 33 shot dan 21 dialog. Day 1 dan Day 2 tetap tersedia melalui pilihan episode. Draf suntingan pengguna dipertahankan; draf bawaan yang belum diedit mengikuti revisi terbaru. Jika draf lama masih terlihat, gunakan **Muat Day 3 terbaru** setelah memastikan cadangannya.
 
 Naskah dan status pemeriksaan tersedia pada [Day 1](script/001-day-1-scenes.md) dan [Day 2](script/002-day-2-concept.md). Peta publik memakai lokasi dunia yang sama tanpa tombol pemutar Produksi. Konten dinyatakan final setelah video penuh dan mix ditinjau pada perangkat sasaran.
 

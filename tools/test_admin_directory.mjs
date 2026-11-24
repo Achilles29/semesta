@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import {Window} from 'happy-dom';
 const php=process.env.PHP_BINARY||'C:/xampp/php/php.exe';
-const fixture=spawnSync(php,['tools/render_admin_test_fixture.php'],{encoding:'utf8'});assert.equal(fixture.status,0,fixture.stderr);
+const fixture=spawnSync(php,['tools/render_admin_test_fixture.php','http://localhost/project/','citizens'],{encoding:'utf8'});assert.equal(fixture.status,0,fixture.stderr);
 const win=new Window({url:'http://localhost/project/admin/?view=citizens'});win.document.body.innerHTML=fixture.stdout;
 const q=s=>win.document.querySelector(s),pending=[];
 const code=readFileSync('game-src/admin-main.js','utf8'),source=code.slice(code.indexOf('async function initCitizenDirectory()'),code.indexOf('async function initMailSettings()'));

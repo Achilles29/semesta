@@ -1,5 +1,11 @@
 # Audit kesesuaian seluruh panel admin
 
+## Navigasi admin per halaman — paket worktree 25 November 2026
+
+Sebelas menu memakai rute kanonis `/admin/{menu}`, method controller dan file view sendiri. Layout, autentikasi, serta sidebar dipakai bersama; `Admin::index()` hanya mengalihkan URL lama `?view=` untuk menjaga tautan tersimpan. Filter log, inbox, direktori, dan galeri hanya tinggal di URL halaman masing-masing; klik sidebar membuka rute bersih. Periode log baku 30 hari tidak menambah `?visitorDays=30` ke URL; periode lain tetap dapat dibagikan hanya pada `/admin/visitors`. Server merender satu partial halaman, dan entry JavaScript menginisialisasi modul sesuai halaman sehingga Studio Avatar/WebGL tidak ikut dimulai saat Log pengunjung dibuka. Sidebar menampilkan kelompok Dunia & warga, Cerita & aset, Komunitas, dan Sistem; di layar kecil menjadi drawer dengan tombol buka/tutup dan backdrop. Ini perubahan antarmuka/admin, bukan publikasi dunia game.
+
+Bukti lokal: fixture 11 halaman × enam base URL, aksi controller langsung ke login halaman tujuan, redirect URL lama dan tes filter log 30/7/30 hari, tes modul admin dan produksi, build, serta pratinjau Chrome headless 1440×900 dan 390×844. Penerimaan sesi admin nyata dan perangkat sasaran tetap `ADM-04-qa`; rilis domain masih menunggu publikasi paket dari branch kerja.
+
 24 November 2026, baseline `f719128` ditambah working tree lokal. Audit membaca view, navigasi, modul JS, API dan pemisahan sumber public/admin. Bukan klaim penerimaan GPU atau semua interaksi melalui browser nyata.
 
 | Panel | Fungsi yang berlaku | Temuan dan penanganan |

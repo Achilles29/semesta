@@ -1,5 +1,16 @@
 # Handover lokal ke server
 
+## Paket admin per halaman — branch kerja server, 25 November 2026
+
+**Baseline commit `97a79cc`, worktree `/www/wwwroot/semesta-admin-work`, branch `work/admin-routes-20261125`.** Checkout rilis `/www/wwwroot/semesta` tetap bersih pada `97a79cc`; paket ini belum dipush atau diterbitkan ke domain. Lingkup: sebelas rute admin `/admin/{menu}` dengan method controller dan file view terpisah, `Admin::index()` hanya redirect tautan lama `?view=`, login langsung ke rute tujuan, satu partial halaman per respons, inisialisasi modul frontend per halaman, sidebar berkelompok, drawer ponsel, perbaikan header/kartu/filter dan keterangan Day 3 R3 di panel Produksi. Status game, akun, hunian, API publikasi dunia dan isi episode tidak diubah.
+
+**Migrasi yang dijalankan: tidak ada.** Paket tidak mengubah skema DB. Tabel usulan/starter/hunian/dunia yang sudah ada di server tidak dimigrasi ulang. Build `npm run build` pada worktree lulus dan menghasilkan rilis frontend untuk paket branch ini. Verifikasi: PHP lint controller/view/routes dan sebelas partial; tes navigasi 11 halaman × enam base URL, aksi controller langsung ke login tujuan, redirect URL lama tanpa kebocoran `visitorDays`, filter log 30/7/30 hari, tes direktori, Hunian & ekonomi, Dunia bersama, Produksi UI, batas modul publik/admin dan kontrol akses aset PHP lulus. Tes HTTP aset penuh memerlukan vhost yang menunjuk worktree; percobaan terhadap URL default `localhost/project/` mendapat 404 dan tidak dipakai sebagai bukti. Pratinjau Chrome headless desktop 1440×900 dan ponsel 390×844 ditinjau untuk Ringkasan, Produksi, Log pengunjung, Studio Avatar serta drawer. Tiga cuplikan review disertakan: [Ringkasan desktop](../docs/admin-ui-review/overview-desktop.png), [Produksi ponsel](../docs/admin-ui-review/production-mobile.png), dan [menu ponsel](../docs/admin-ui-review/menu-mobile.png). Ini belum sesi admin nyata pada domain atau penerimaan perangkat fisik.
+
+**Batas fitur:** rute lama tetap kompatibel melalui redirect; filter tetap memakai query hanya pada halamannya sendiri. Studio Avatar/Produksi tidak otomatis dirender oleh halaman lain. Panel tidak mengubah otorisasi, status dunia, atau data warga. Hasil tampilan headless bukan bukti performa WebGL pada HP pengguna.
+
+**Langkah berikut:** `ADM-04-qa / pemilik + server` menguji 11 URL dengan login nyata di HP/desktop, navigasi drawer, refresh/back, filter, Studio Avatar, peta 3D dan produksi; selesai jika semua halaman terbaca, bisa dipakai dan tidak membawa filter halaman lain. `ADM-02 / pemilik + server` tetap menerima fungsi tiap panel dan hak akses pada domain. `A-11 / server` menerbitkan paket setelah commit/push yang diizinkan pemilik, lalu cocokkan SHA dan bundle serta smoke test domain; selesai jika rilis domain menunjukkan rute baru tanpa regresi. `K-03e-qa / pemilik + server` review audiovisual Day 3/MP4 tetap terbuka secara terpisah.
+
+
 ## Paket aktif R3 pendek — 24 November 2026
 
 Baseline tetap `5736160`; melanjutkan working tree lokal sebelumnya. **Day 3 sekarang 33 shot / 113,475918 detik (1:53), 21 dialog**, bukan versi 4:21. Tujuh master baru memakai identitas suara yang sama; satu dialog Climenzo digunakan ulang. Semua original, timestamp dan take lama dipertahankan di manifest/provenance agar suntingan lama masih dapat diputar.

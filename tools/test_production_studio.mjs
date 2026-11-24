@@ -61,6 +61,6 @@ const main=await fs.readFile('game-src/main.js','utf8'),adminEntry=await fs.read
 assert.ok(adminEntry.includes("import('./production-studio.js')"),'Production loads through the protected admin entry');
 assert.ok(!main.includes('production-studio'),'The public game entry must not expose production');
 assert.ok(admin.includes('game-src/admin-main.js'));assert.ok(!admin.includes('game-src/main.js'));
-assert.ok(!adminEntry.includes('mountProductionDirector'));assert.ok(admin.includes('adminProductionStudio'));assert.ok(!admin.includes('mountProductionVideoLibrary'));
+assert.ok(!adminEntry.includes('mountProductionDirector'));assert.ok((await fs.readFile('application/views/admin_pages/production.php','utf8')).includes('adminProductionStudio'));assert.ok(!admin.includes('mountProductionVideoLibrary'));
 for(const path of ['public/audio/produksi/episode-001','public/audio/produksi/episode-002','public/audio/produksi/episode-003','public/audio/produksi/episode-004'])await assert.rejects(fs.access(path));
 console.log('PASS: empty Day 1, validation, replay/seek on real V15 rigs, prop attachment, edits, export timing/audio/cancel/codec guards, old content removed. Browser GPU/encoder not exercised.');

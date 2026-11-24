@@ -13,9 +13,46 @@ class Admin extends CI_Controller
 
     public function index()
     {
+        // Old admin links are redirected to the page they named. The root is
+        // only an entry point; no sidebar page is rendered by this action.
+        if ($this->input->method(TRUE) === 'POST') {
+            $this->render_page('overview');
+            return;
+        }
+        $legacy = (string) $this->input->get('view', TRUE);
+        $filters = array(
+            'world' => array('region'),
+            'ideas' => array('ideaQ','ideaStatus','ideaSource','ideaPage'),
+            'citizens' => array('citizenQ','citizenStatus','citizenPage'),
+            'visitors' => array('visitorQ','visitorDays','visitorDevice','visitorTraffic','visitorFrom','visitorTo','visitorPage'),
+            'objects' => array('objectQ','objectGroup','objectPage'),
+        );
+        $pages = array('overview','avatars','world','shared-world','development','production','objects','ideas','citizens','visitors','settings');
+        if (!in_array($legacy, $pages, TRUE)) $legacy = 'overview';
+        $query = array_intersect_key($_GET, array_flip($filters[$legacy] ?? array()));
+        if ($legacy === 'visitors' && ($query['visitorDays'] ?? NULL) === '30') unset($query['visitorDays']);
+        $target = site_url('admin/' . $legacy);
+        if ($query) $target .= '?' . http_build_query($query);
+        redirect($target, 'location', 302);
+    }
+
+    public function overview() { $this->render_page('overview'); }
+    public function avatars() { $this->render_page('avatars'); }
+    public function world() { $this->render_page('world'); }
+    public function shared_world() { $this->render_page('shared-world'); }
+    public function development() { $this->render_page('development'); }
+    public function production() { $this->render_page('production'); }
+    public function objects() { $this->render_page('objects'); }
+    public function ideas() { $this->render_page('ideas'); }
+    public function citizens() { $this->render_page('citizens'); }
+    public function visitors() { $this->render_page('visitors'); }
+    public function settings() { $this->render_page('settings'); }
+
+    private function render_page($page)
+    {
         $this->output->set_header('Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0');
         $this->output->set_header('Pragma: no-cache');
-        // Admin credentials are intentionally deployment-specific and ignored by Git.
+        // Admin credentials are deployment-specific and ignored by Git.
         $this->credentials_ready = $this->config->load('admin_credentials', TRUE, TRUE);
         $expected_user = $this->credentials_ready ? $this->config->item('username', 'admin_credentials') : NULL;
         $password_hash = $this->credentials_ready ? $this->config->item('password_hash', 'admin_credentials') : NULL;
@@ -25,29 +62,26 @@ class Admin extends CI_Controller
 
         if ($this->input->method(TRUE) === 'POST') {
             if (!$this->credentials_ready) {
-                $this->load->view('admin_login', array('error' => 'Kredensial admin belum disiapkan di server.'));
+                $this->load->view('admin_login', array('error' => 'Kredensial admin belum disiapkan di server.', 'admin_page' => $page));
                 return;
             }
             $username = (string) $this->input->post('username', TRUE);
             $password = (string) $this->input->post('password', FALSE);
-
             if ($username === $expected_user && password_verify($password, $password_hash)) {
                 $this->session->sess_regenerate(TRUE);
                 $this->session->set_userdata('semesta_admin', TRUE);
-                redirect('admin/');
+                redirect('admin/' . $page);
                 return;
             }
-
-            $this->load->view('admin_login', array('error' => 'Nama pengguna atau kata sandi belum cocok.'));
+            $this->load->view('admin_login', array('error' => 'Nama pengguna atau kata sandi belum cocok.', 'admin_page' => $page));
             return;
         }
 
         if (!$this->session->userdata('semesta_admin')) {
-            $this->load->view('admin_login', $this->credentials_ready ? array() : array('error' => 'Kredensial admin belum disiapkan di server.'));
+            $this->load->view('admin_login', $this->credentials_ready ? array('admin_page' => $page) : array('admin_page' => $page, 'error' => 'Kredensial admin belum disiapkan di server.'));
             return;
         }
-
-        $this->load->view('admin');
+        $this->load->view('admin', array('admin_page' => $page));
     }
 
     public function logout()

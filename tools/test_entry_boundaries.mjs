@@ -23,7 +23,7 @@ assert.ok(adminGraph.has('game-src/production-day2.js'));
 assert.ok(adminGraph.has('game-src/production-audio-catalog.js'));
 const [gameTemplate,adminTemplate]=await Promise.all(['game','admin'].map(name=>readFile(`application/views/${name}.php`,'utf8')));
 assert.doesNotMatch(gameTemplate,/data-open-production|production-map-player|production-studio|admin-main/);
-assert.match(adminTemplate,/game-src\/admin-main\.js/);assert.match(adminTemplate,/id="adminProductionStudio"/);
+assert.match(adminTemplate,/game-src\/admin-main\.js/);assert.match(await readFile('application/views/admin_pages/production.php','utf8'),/id="adminProductionStudio"/);
 assert.doesNotMatch(adminTemplate,/game-src\/main\.js/);
 
 // After a build, verify the actual Vite manifest has separate reachable graphs.

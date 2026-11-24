@@ -79,6 +79,6 @@ const denied=mountAdminWorldState(other,{apiUrl:'/project/api',fetchImpl:async()
 assert.match(other.textContent,/Masuk sebagai administrator/);assert.equal(other.querySelector('fieldset').disabled,true);denied.dispose();
 const [moduleSource,template,entry]=await Promise.all(['game-src/admin-world-state.js','application/views/admin.php','game-src/admin-main.js'].map(file=>readFile(file,'utf8')));
 assert.doesNotMatch(moduleSource,/localStorage|setWorldPhase|production-/,'No local preview or episode side effects');
-assert.match(template,/data-admin-view="shared-world"/);assert.match(template,/id="adminSharedWorld"/);assert.match(entry,/import\('\.\/admin-world-state\.js'\)/);
+assert.match(template,/data-admin-view="shared-world"/);assert.match(await readFile('application/views/admin_pages/shared-world.php','utf8'),/id="adminSharedWorld"/);assert.match(entry,/import\('\.\/admin-world-state\.js'\)/);
 await win.happyDOM.close();
 console.log('PASS admin shared world: explicit versioned publication, activation/pause/resume, safe history, conflict review with preserved drafts, exact idempotent retry, auth errors, late-response disposal and no local preview writes.');
