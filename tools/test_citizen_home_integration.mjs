@@ -12,6 +12,8 @@ import {HOME_LAYOUT} from '../game-src/citizen-home-layout.js';
 import {createStoryHomes} from '../game-src/citizen-story-homes-geometry.js';
 import {STORY_NEIGHBORHOOD} from '../game-src/citizen-story-homes.js';
 import {createWelcomeParcel} from '../game-src/citizen-home-parcel.js';
+import {CIVIC_FACILITIES} from '../game-src/civic-development-layout.js';
+import {WORLD_STATE_EVENT} from '../game-src/republic-world-state.js';
 import * as hud from '../game-src/republic-world-hud.js';
 import {presets,normalizeAvatarConfig} from '../game-src/avatar-v15-config.js';
 const win=new Window({url:'http://localhost/project/',settings:{disableCSSFileLoading:true,disableJavaScriptFileLoading:true,disableJavaScriptEvaluation:true}});
@@ -34,7 +36,7 @@ globalThis.fetch=async(url,options={})=>{
 class Renderer{constructor(){this.shadowMap={};}setPixelRatio(){}setSize(){}render(){}dispose(){}}
 const sceneAdapter=()=>({colliders:[],surfaces:[],occluders:[],count:0,setPhase(){},setDetailBounds(){},update(){},dispose(){}});
 let constructionVisible=true,constructionInteractions=0;
-const dependencies={currentRepublicLight,THREE:{...Three,WebGLRenderer:Renderer},...layout,...hud,HOME_LAYOUT,STORY_NEIGHBORHOOD,createStoryHomes,presets,normalizeAvatarConfig,createRepublicPresence,createWelcomeParcel,
+const dependencies={currentRepublicLight,THREE:{...Three,WebGLRenderer:Renderer},...layout,...hud,HOME_LAYOUT,STORY_NEIGHBORHOOD,createStoryHomes,CIVIC_FACILITIES,WORLD_STATE_EVENT,getSharedWorldSnapshot:()=>null,createCivicFacilities:()=>({root:new Three.Group(),occluders:[],apply(){},dispose(){}}),presets,normalizeAvatarConfig,createRepublicPresence,createWelcomeParcel,
   preloadRepublicBuildingLogo:async()=>{},createCapitalContext:sceneAdapter,createRepublicTerrainStream:sceneAdapter,
   mountConstruction:()=>({geometry:sceneAdapter(),tick(){},dispose(){},resetActorPose(){},applyActorPose(){},consumeInteraction(){constructionInteractions++;return false;},wantsInteraction:()=>false,setActionVisible:value=>constructionVisible=value}),
   mountCitizenHome:options=>mountCitizenHome({...options,createInteriorView:()=>({applyState(){},dispose(){}})}),

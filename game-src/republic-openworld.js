@@ -9,6 +9,9 @@ import {mountCitizenHome} from './citizen-home.js';
 import {createStoryHomes} from './citizen-story-homes-geometry.js';
 import {STORY_NEIGHBORHOOD} from './citizen-story-homes.js';
 import {HOME_LAYOUT} from './citizen-home-layout.js';
+import {CIVIC_FACILITIES} from './civic-development-layout.js';
+import {createCivicFacilities} from './civic-facilities-geometry.js';
+import {getSharedWorldSnapshot,WORLD_STATE_EVENT} from './republic-world-state.js';
 import {createWelcomeParcel} from './citizen-home-parcel.js';
 import {WORLD_HUD_CSS,applyWorldHudLayout,bindRunToggle} from './republic-world-hud.js';
 import {presets,normalizeAvatarConfig} from './avatar-v15-config.js';
@@ -22,7 +25,7 @@ export const WORLD_MOVEMENT_MULTIPLIER=Object.freeze({Walk:1.35,Run:1.5});
 export const worldMovementSpeed=(actor,clip='Walk')=>avatarSpeed(actor,clip)*WORLD_MOVEMENT_MULTIPLIER[clip];
 export const WORLD_ZOOM_BOUNDS=Object.freeze({min:2.2,max:24});
 export const clampWorldZoom=value=>clamp(Number.isFinite(value)?value:7.2,WORLD_ZOOM_BOUNDS.min,WORLD_ZOOM_BOUNDS.max);
-export const worldLabelVisible=({distance,screenX,self=false})=>!self&&distance<=12&&Math.abs(screenX)<.72;
+export const worldLabelVisible=({distance,screenX,self=false,npc=false})=>!self&&distance<=(npc?36:12)&&Math.abs(screenX)<(npc ? .88 : .72);
 export function worldAvatarConfig(citizen){
   let input=citizen?.avatar_config||citizen?.avatarConfig||citizen?.config;
   if(!input&&citizen?.presetId)input=presetMap.get(citizen.presetId)?.config;
@@ -56,6 +59,8 @@ export async function mountRepublicOpenWorld({canvas,city,entry,events,apiUrl,ac
   function disposeHud(){if(topActions&&toolsMenu.parentNode)toolsMenu.before(topActions);toolsMenu.remove();parent.classList.remove('rw-hud-active');delete parent.dataset.hudPhone;delete parent.dataset.hudLandscape;delete parent.dataset.hudTouch;for(const property of Array.from({length:parent.style.length},(_,index)=>parent.style.item(index)))if(property.startsWith('--rw-'))parent.style.removeProperty(property);}
   const labels=document.createElement('div');ui.append(labels);
   const hint=document.createElement('div');hint.className='rw-hint';hint.textContent='WASD / panah · Shift lari · Seret kamera · Gulir zoom · E sapa';ui.append(hint);
+  const waypointGuide=document.createElement('div');waypointGuide.className='rw-waypoint-guide';waypointGuide.hidden=true;waypointGuide.innerHTML='<b aria-hidden="true">↑</b><span></span>';ui.append(waypointGuide);
+  const waypointLabel=document.createElement('div');waypointLabel.className='rw-waypoint-label';waypointLabel.textContent='◆ PINTU WISMA WARGA';waypointLabel.hidden=true;labels.append(waypointLabel);
   const onlineBadge=document.createElement('div');onlineBadge.className='rw-online';onlineBadge.setAttribute('role','status');onlineBadge.textContent=swapCitizen?.id?'Mencari warga online…':'Masuk sebagai warga untuk bertemu pemain lain.';ui.append(onlineBadge);
   const loading=document.createElement('div');loading.className='rw-loading';loading.setAttribute('role','status');loading.textContent='Membuka dunia dan karakter…';ui.append(loading);
   const talk=document.createElement('button');talk.className='rw-talk';talk.hidden=true;ui.append(talk);
@@ -76,7 +81,21 @@ export async function mountRepublicOpenWorld({canvas,city,entry,events,apiUrl,ac
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   const hemisphere=new THREE.HemisphereLight('#d5edff','#344c3b',1.4);scene.add(hemisphere);const daySky=new THREE.Color('#80c9ed'),nightSky=new THREE.Color('#101e3a');
   const sun=new THREE.DirectionalLight('#fff1d7',3.2);sun.position.set(20,35,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-26;sun.shadow.camera.right=26;sun.shadow.camera.top=26;sun.shadow.camera.bottom=-26;sun.shadow.camera.near=1;sun.shadow.camera.far=100;sun.shadow.normalBias=.025;sun.shadow.bias=-.00015;scene.add(sun,sun.target);
-  const context=createCapitalContext({parent:scene,...resources,phase,includeCore:true,city:cityId}),terrain=createRepublicTerrainStream({parent:scene,city:cityId,reservedBounds:[...(cityId==='jakarta'?[STORY_NEIGHBORHOOD]:[]),{minX:HOME_LAYOUT.x-HOME_LAYOUT.width/2-3,maxX:HOME_LAYOUT.x+HOME_LAYOUT.width/2+3,minZ:HOME_LAYOUT.z-HOME_LAYOUT.depth/2-3,maxZ:HOME_LAYOUT.entrance.z+3}]});terrain.update(position.x,position.z);context.setDetailBounds(terrain.bounds);
+  const civicBounds=cityId==='jakarta'?CIVIC_FACILITIES.map(f=>({minX:f.x-f.width/2-3,maxX:f.x+f.width/2+3,minZ:f.z-f.depth/2-3,maxZ:f.z+f.depth/2+3})):[];
+  const context=createCapitalContext({parent:scene,...resources,phase,includeCore:true,city:cityId}),terrain=createRepublicTerrainStream({parent:scene,city:cityId,reservedBounds:[...(cityId==='jakarta'?[STORY_NEIGHBORHOOD]:[]),...civicBounds,{minX:HOME_LAYOUT.x-HOME_LAYOUT.width/2-3,maxX:HOME_LAYOUT.x+HOME_LAYOUT.width/2+3,minZ:HOME_LAYOUT.z-HOME_LAYOUT.depth/2-3,maxZ:HOME_LAYOUT.entrance.z+3}]});terrain.update(position.x,position.z);context.setDetailBounds(terrain.bounds);
+  const waypointMarker=new THREE.Group();waypointMarker.position.set(HOME_LAYOUT.entrance.x,terrainHeight(HOME_LAYOUT.entrance.x,HOME_LAYOUT.entrance.z,cityId)+.16,HOME_LAYOUT.entrance.z);waypointMarker.visible=false;scene.add(waypointMarker);
+  const waypointRingGeometry=new THREE.RingGeometry(.8,1.2,32),waypointRingMaterial=new THREE.MeshBasicMaterial({color:'#ffe7a4',transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false});resources.geometries.add(waypointRingGeometry);resources.materials.add(waypointRingMaterial);
+  const waypointRing=new THREE.Mesh(waypointRingGeometry,waypointRingMaterial);waypointRing.rotation.x=-Math.PI/2;waypointMarker.add(waypointRing);
+  const waypointBeamGeometry=new THREE.CylinderGeometry(.07,.45,5,12,1,true),waypointBeamMaterial=new THREE.MeshBasicMaterial({color:'#ffe7a4',transparent:true,opacity:.3,depthWrite:false,side:THREE.DoubleSide});resources.geometries.add(waypointBeamGeometry);resources.materials.add(waypointBeamMaterial);
+  const waypointBeam=new THREE.Mesh(waypointBeamGeometry,waypointBeamMaterial);waypointBeam.position.y=2.5;waypointMarker.add(waypointBeam);
+  let civic=null,civicColliders=[];
+  function applyCivicFacilities(facilities=[]){
+    if(cityId!=='jakarta'||disposed)return;
+    const built=new Set(facilities.filter(f=>f.city==='jakarta'&&f.status==='built').map(f=>f.id));
+    if(built.size&&!civic)civic=createCivicFacilities({parent:scene,...resources,heightAt:terrainHeight});
+    if(civic){civic.root.visible=!!built.size;civic.apply(Object.fromEntries(CIVIC_FACILITIES.map(f=>[f.id,built.has(f.id)?1:0])));}
+    civicColliders=CIVIC_FACILITIES.filter(f=>built.has(f.id)).map(f=>({minX:f.x-f.width*.44,maxX:f.x+f.width*.44,minZ:f.z-f.depth*.44,maxZ:f.z+f.depth*.44,minY:terrainHeight(f.x,f.z)-.5,maxY:terrainHeight(f.x,f.z)+30,name:'Fasilitas '+f.name}));
+  }
   const storyHomes=createStoryHomes({scene,city:cityId});
   const construction=mountConstruction({scene,ui,canvas,getPosition:()=>position,getCitizen:()=>swapCitizen,getYaw:()=>player?.figure.rotation.y||0,apiUrl,events:signal,beforeAction:async()=>{if(!await syncPresence({fresh:true}))throw new Error('Posisi belum tersinkron. Coba lagi saat koneksi kembali.');}});
   position.y=worldFloorHeight(position.x,position.z,{surfaces:context.surfaces,city:cityId});
@@ -87,9 +106,9 @@ export async function mountRepublicOpenWorld({canvas,city,entry,events,apiUrl,ac
   const temp=new THREE.Vector3(),headPoint=new THREE.Vector3(),cameraTarget=new THREE.Vector3(),desiredCamera=new THREE.Vector3(),raycaster=new THREE.Raycaster();let width=1,height=1;
   const makeLabel=(name,role,self=false)=>{const e=document.createElement('div');e.className='rw-label';e.hidden=true;e.dataset.self=String(self);e.textContent=name;const small=document.createElement('small');small.textContent=role;e.append(small);labels.append(e);return e;};
   let playerLabel=makeLabel(activeCitizen?.display_name||activeCitizen?.name||'Tamu','',true);
-  function state(){return {city:cityId,phase,position:{x:position.x,y:position.y,z:position.z},yaw:player?.figure.rotation.y??0,cameraYaw:yaw,zoom,nearby:nearby?{id:nearby.id,name:nearby.name,role:nearby.role}:null,loadedChunks:terrain.count,npcsVisible:residents.size,onlineVisible:peers.size};}
-  function collisionResources(){return {colliders:[...context.colliders,...storyHomes.colliders,...terrain.colliders,...construction.geometry.colliders,...(home?.geometry.colliders||[]),...[...residents.values()].map(c=>({x:c.actor.figure.position.x,z:c.actor.figure.position.z,radius:.28,maxY:c.actor.figure.position.y+1.8}))],surfaces:[...context.surfaces,...construction.geometry.surfaces,...(home?.geometry.surfaces||[])],city:cityId};}
-  const worldOccluders=()=>[...context.occluders,...storyHomes.occluders,...construction.geometry.occluders,...(home?.geometry.occluders||[])];
+  function state(){const work=home?.opportunity();return {city:cityId,phase,position:{x:position.x,y:position.y,z:position.z},yaw:player?.figure.rotation.y??0,cameraYaw:yaw,zoom,waypoint:work?.action==='deliver'?{x:work.target.x,z:work.target.z,label:'Wisma Warga'}:null,nearby:nearby?{id:nearby.id,name:nearby.name,role:nearby.role}:null,loadedChunks:terrain.count,npcsVisible:residents.size,onlineVisible:peers.size};}
+  function collisionResources(){return {colliders:[...context.colliders,...civicColliders,...storyHomes.colliders,...terrain.colliders,...construction.geometry.colliders,...(home?.geometry.colliders||[]),...[...residents.values()].map(c=>({x:c.actor.figure.position.x,z:c.actor.figure.position.z,radius:.28,maxY:c.actor.figure.position.y+1.8}))],surfaces:[...context.surfaces,...construction.geometry.surfaces,...(home?.geometry.surfaces||[])],city:cityId};}
+  const worldOccluders=()=>[...context.occluders,...(civic?.occluders.filter(visible)||[]),...storyHomes.occluders,...construction.geometry.occluders,...(home?.geometry.occluders||[])];
   function showCitizen(citizen=nearby){
     if(!citizen)return;card.replaceChildren();const close=document.createElement('button');close.textContent='×';close.setAttribute('aria-label','Tutup profil warga');close.onclick=()=>{card.hidden=true;canvas.focus({preventScroll:true});};
     const name=document.createElement('h3');name.textContent=citizen.name;const role=document.createElement('small');role.textContent=citizen.role;
@@ -181,7 +200,7 @@ export async function mountRepublicOpenWorld({canvas,city,entry,events,apiUrl,ac
         const preset=presetMap.get(c.presetId);if(!preset)throw new Error('Preset warga tidak tersedia: '+c.name);
         await loadAvatarProfile(preset.config.profileId);if(disposed||!desired.has(c.id))continue;
         const actor=createHumanModel(THREE,{avatarConfig:{...preset.config,presetId:c.presetId}});actor.figure.position.set(c.home.x,c.home.y??worldFloorHeight(c.home.x,c.home.z,{surfaces:context.surfaces,city:cityId}),c.home.z);actor.figure.rotation.y=c.home.yaw;scene.add(actor.figure);
-        actor.mixer.setTime(c.index*.73);const label=makeLabel(c.name,c.role);residents.set(c.id,{...c,actor,label});
+        actor.mixer.setTime(c.index*.73);const label=makeLabel(c.name,'');label.dataset.kind='npc';residents.set(c.id,{...c,actor,label});
       }catch(error){if(!disposed){failed.add(c.id);console.warn('Karakter warga belum dapat dibuka.',c.name,error);}}
       finally{pending.delete(c.id);}
       // Yield before another large skeleton clone. A rapid route change cancels
@@ -223,15 +242,31 @@ export async function mountRepublicOpenWorld({canvas,city,entry,events,apiUrl,ac
   listen(pad,'pointerdown',e=>{e.preventDefault();stickId=e.pointerId;pad.setPointerCapture(e.pointerId);updateStick(e);});listen(pad,'pointermove',e=>{if(e.pointerId===stickId)updateStick(e);});
   const clearStick=e=>{if(e.pointerId!==stickId)return;stickId=null;stick.x=stick.z=0;knob.style.transform='';};listen(pad,'pointerup',clearStick);listen(pad,'pointercancel',clearStick);
   listen(window,WORLD_PHASE_EVENT,e=>{if(e.detail?.source==='server')applyPhase(e.detail.phase);});
+  listen(window,WORLD_STATE_EVENT,e=>applyCivicFacilities(e.detail?.facilities));
+  applyCivicFacilities(getSharedWorldSnapshot()?.facilities);
   listen(window,'semesta:citizen-change',e=>replacePlayer(e.detail?.citizen).catch(error=>{if(!disposed)onError(error);}));
   listen(document,'visibilitychange',()=>{lastTime=0;resetMovement();});
   function labelAt(actor,label,roleVisible=true){
     if(actor.head?.getWorldPosition)actor.head.getWorldPosition(headPoint);else actor.figure.getWorldPosition(headPoint).add(temp.set(0,1.75,0));headPoint.y+=.31;
     const distance=camera.position.distanceTo(headPoint);const projected=headPoint.clone().project(camera);
-    if(projected.z>1||projected.z< -1||Math.abs(projected.x)>1.06||Math.abs(projected.y)>1.05||!worldLabelVisible({distance,screenX:projected.x,self:label.dataset.self==='true'})){label.hidden=true;return;}
+    const npc=label.dataset.kind==='npc';
+    if(projected.z>1||projected.z< -1||Math.abs(projected.x)>1.06||Math.abs(projected.y)>1.05||!worldLabelVisible({distance,screenX:projected.x,self:label.dataset.self==='true',npc})){label.hidden=true;return;}
     raycaster.set(camera.position,temp.copy(headPoint).sub(camera.position).normalize());raycaster.far=distance-.25;
     const obscured=raycaster.intersectObjects(worldOccluders(),false).some(hit=>visible(hit.object)&&!(hit.object.material?.transparent&&hit.object.material.opacity<.6));
-    label.hidden=obscured;if(obscured)return;label.style.left=`${(projected.x*.5+.5)*width}px`;label.style.top=`${(-projected.y*.5+.5)*height}px`;label.style.opacity=distance>35?'.72':'1';label.querySelector('small').hidden=!roleVisible||distance>13;
+    label.hidden=obscured;if(obscured)return;label.style.left=`${(projected.x*.5+.5)*width}px`;label.style.top=`${(-projected.y*.5+.5)*height}px`;label.style.opacity=distance>35?'.72':'1';label.querySelector('small').hidden=npc||!roleVisible||distance>13;
+  }
+  function updateWaypoint(){
+    const work=home.opportunity(),active=cityId==='jakarta'&&work?.action==='deliver'&&!interior;
+    waypointMarker.visible=active;waypointGuide.hidden=!active;waypointLabel.hidden=true;if(!active)return;
+    const target=work.target,distance=Math.ceil(Math.hypot(position.x-target.x,position.z-target.z));
+    waypointGuide.querySelector('span').textContent=`Wisma Warga · ${distance} m`;
+    waypointGuide.querySelector('b').style.transform=`rotate(${Math.atan2(target.x-position.x,target.z-position.z)-yaw}rad)`;
+    waypointRing.rotation.z=(performance.now()*.001)%Math.PI;
+    const point=waypointMarker.position.clone().add(new THREE.Vector3(0,5.5,0)).project(camera);
+    if(point.z>=-1&&point.z<=1&&Math.abs(point.x)<.88&&Math.abs(point.y)<.85){
+      waypointLabel.hidden=false;waypointLabel.style.left=`${clamp((point.x*.5+.5)*width,88,width-88)}px`;
+      waypointLabel.style.top=`${clamp((-point.y*.5+.5)*height,90,height-165)}px`;
+    }
   }
   function tick(now){
     if(disposed)return;raf=requestAnimationFrame(tick);home.tick(now);if(document.hidden||paused()){lastTime=0;resetMovement();ui.style.visibility='hidden';return;}ui.style.visibility='';
@@ -273,7 +308,7 @@ export async function mountRepublicOpenWorld({canvas,city,entry,events,apiUrl,ac
     raycaster.set(cameraTarget,temp.copy(desiredCamera).sub(cameraTarget).normalize());raycaster.far=cameraTarget.distanceTo(desiredCamera);
     const obstruction=raycaster.intersectObjects(worldOccluders(),false).find(hit=>hit.distance>.25&&visible(hit.object)&&!(hit.object.material?.transparent&&hit.object.material.opacity<.6));
     if(obstruction)desiredCamera.copy(cameraTarget).addScaledVector(raycaster.ray.direction,Math.max(.7,obstruction.distance-.22));
-    camera.position.copy(desiredCamera);camera.lookAt(cameraTarget);camera.updateMatrixWorld(true);
+    camera.position.copy(desiredCamera);camera.lookAt(cameraTarget);camera.updateMatrixWorld(true);updateWaypoint();
     const daylight=currentRepublicLight(now);hemisphere.intensity=daylight.ambient;sun.intensity=daylight.sun;sun.color.set(daylight.day>.5?'#fff1d7':'#a3c5ff');scene.background.copy(nightSky).lerp(daySky,daylight.day);scene.fog.color.copy(scene.background);hint.dataset.clock=daylight.synced?daylight.label+' WIB':'';
     sun.position.set(position.x+20,position.y+35,position.z+25);sun.target.position.set(position.x,position.y,position.z);sun.target.updateMatrixWorld();
     renderer.render(scene,camera);
@@ -281,7 +316,7 @@ export async function mountRepublicOpenWorld({canvas,city,entry,events,apiUrl,ac
     if(now-lastState>250){lastState=now;onState(state());}
   }
   function dispose(){
-    if(disposed)return;disposed=true;playerVersion++;populationEpoch++;presenceEpoch++;cancelAnimationFrame(raf);home?.dispose();parcel.dispose();construction.dispose();storyHomes.dispose();abort.abort();observer.disconnect();if(swapCitizen?.id)void presence.leave().catch(()=>{});closeChat();clearPeers();disposeAvatar(player);for(const c of residents.values())disposeAvatar(c.actor);residents.clear();terrain.dispose();context.dispose();
+    if(disposed)return;disposed=true;playerVersion++;populationEpoch++;presenceEpoch++;cancelAnimationFrame(raf);home?.dispose();parcel.dispose();construction.dispose();civic?.dispose();storyHomes.dispose();abort.abort();observer.disconnect();if(swapCitizen?.id)void presence.leave().catch(()=>{});closeChat();clearPeers();disposeAvatar(player);for(const c of residents.values())disposeAvatar(c.actor);residents.clear();terrain.dispose();context.dispose();
     for(const set of Object.values(resources))for(const r of set)r.dispose();sun.shadow.map?.dispose();renderer.dispose();disposeHud();ui.remove();parent.style.position=oldPosition;canvas.style.touchAction=oldTouch;if(oldTabIndex===null)canvas.removeAttribute('tabindex');else canvas.setAttribute('tabindex',oldTabIndex);
   }
   if(external){if(external.aborted){dispose();return {dispose,setPhase:applyPhase,focusCitizen,teleport,getState:state};}listen(external,'abort',dispose,{once:true});}

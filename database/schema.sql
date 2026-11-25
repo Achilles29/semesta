@@ -179,6 +179,15 @@ CREATE TABLE IF NOT EXISTS world_publications (
   UNIQUE KEY uq_world_publication_version (world_version)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Status bangunan dunia publik. Episode produksi tidak mengubah tabel ini.
+CREATE TABLE IF NOT EXISTS world_facilities (
+  id VARCHAR(64) NOT NULL PRIMARY KEY,
+  city VARCHAR(24) NOT NULL,
+  status VARCHAR(16) NOT NULL,
+  published_at DATETIME(6) NOT NULL,
+  KEY idx_world_facility_city (city,status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS citizen_work_state (
   citizen_id BIGINT UNSIGNED NOT NULL PRIMARY KEY,
   construction_kit TINYINT UNSIGNED NOT NULL DEFAULT 0,

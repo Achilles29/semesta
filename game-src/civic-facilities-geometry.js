@@ -1,9 +1,8 @@
 import * as THREE from 'three';
 import {republicGeometry} from './republic-geometry.js';
 import {CIVIC_FACILITIES,DEVELOPMENT_ROADS,developmentGroundHeight} from './civic-development-layout.js';
-const terrainHeight=developmentGroundHeight;
-
-export function createCivicFacilities({parent,geometries,materials,textures}){
+export function createCivicFacilities({parent,geometries,materials,textures,heightAt=developmentGroundHeight}){
+  const terrainHeight=heightAt;
   const occluders=[],g=republicGeometry({geometries,materials,textures,occluders}),root=g.group(parent,'CivicDevelopment'),buildings=new Map();
   const baseFor=f=>Math.max(...[-1,1].flatMap(a=>[-1,1].map(b=>terrainHeight(f.x+a*f.width/2,f.z+b*f.depth/2))))+.1;
   for(const road of DEVELOPMENT_ROADS){

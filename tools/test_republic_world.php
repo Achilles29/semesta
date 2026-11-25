@@ -59,10 +59,13 @@ try {
     $statement=$connection->prepare('UPDATE citizens SET avatar_config=? WHERE id IN (1,2)');$statement->bind_param('s',$avatar);$statement->execute();$statement->close();
     $connection->query('CREATE TABLE citizen_presence (citizen_id BIGINT UNSIGNED PRIMARY KEY,destination VARCHAR(24),region VARCHAR(24),x DOUBLE,z DOUBLE,updated_at DATETIME) ENGINE=InnoDB');
     world_test_schema($connection); world_test_schema($connection);
+    $connection->query("CREATE TABLE world_facilities (id VARCHAR(64) PRIMARY KEY,city VARCHAR(24) NOT NULL,status VARCHAR(16) NOT NULL,published_at DATETIME(6) NOT NULL) ENGINE=InnoDB");
+    $connection->query("INSERT INTO world_facilities (id,city,status,published_at) VALUES ('masjid','jakarta','built',UTC_TIMESTAMP(6)),('sekolah','jakarta','built',UTC_TIMESTAMP(6))");
     $fixture['database']=$scratch;$fixture['nonce']=bin2hex(random_bytes(24));
     $fixturePath=tempnam(sys_get_temp_dir(),'world-config-');$tempFiles[]=$fixturePath;file_put_contents($fixturePath,json_encode($fixture));
     $testDb=new WorldTestDb($fixture);$GLOBALS['worldTestDb']=$testDb;$model=new Republic_world_model();
     $initial=$model->state();check_world($initial['world']['phase']==='after-day2' && $initial['world']['version']===1 && $initial['projects'][0]['status']==='draft','Migration canon/draft/idempotence mismatch');
+    check_world(count($initial['facilities'])===2 && $initial['facilities'][0]['status']==='built','World snapshot did not include published facilities');
     $portSocket=stream_socket_server('tcp://127.0.0.1:0',$errno,$error);$port=(int)substr(strrchr(stream_socket_get_name($portSocket,FALSE),':'),1);fclose($portSocket);
     $base='http://127.0.0.1:'.$port.'/';$log=tempnam(sys_get_temp_dir(),'world-http-');$tempFiles[]=$log;
     $env=getenv();$env['REPUBLIC_WORLD_TEST_CONFIG']=$fixturePath;
@@ -71,6 +74,7 @@ try {
     for($i=0;$i<40;$i++){ $socket=@fsockopen('127.0.0.1',$port,$errno,$error,.1);if($socket){fclose($socket);break;}usleep(50000); }
     $cookies=array();foreach(array('guest','admin','1','2','3','4') as $who){$cookies[$who]=tempnam(sys_get_temp_dir(),'world-cookie-');$tempFiles[]=$cookies[$who];if($who!=='guest')http_world('fixture_login='.$who,$cookies[$who]);}
     list($status,$public)=http_world('resource=world_state',$cookies['guest']);check_world($status===200 && !isset($public['player'],$public['csrfToken'],$public['history']),'Public snapshot leaked private data');
+    check_world(count($public['facilities'])===2 && $public['facilities'][1]['id']==='sekolah','Public endpoint lost facility state');
     check_world(http_world('resource=world_admin',$cookies['guest'])[0]===401,'Guest reached admin');
     check_world(http_world('resource=world_admin',$cookies['2'])[0]===401,'Citizen admin label granted real admin permission');
     check_world(http_world('resource=world_work',$cookies['guest'])[0]===401,'Guest reached work');

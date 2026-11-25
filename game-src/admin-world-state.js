@@ -25,6 +25,7 @@ export function mountAdminWorldState(host,{apiUrl=globalThis.window?.SEMESTA_API
       <article><span>FASE DUNIA</span><strong data-world-phase>Belum tersedia</strong></article>
       <article><span>VERSI RESMI</span><strong data-world-version>—</strong></article>
       <article><span>PUBLIKASI TERAKHIR</span><strong data-world-published>—</strong></article>
+      <article><span>FASILITAS TERBANGUN</span><strong data-world-facilities>—</strong></article>
     </div>
     <div class="aw-columns">
       <section class="aw-card"><span class="eyebrow">PUBLIKASI DUNIA</span><h3>Terbitkan fase</h3><p>Fase yang diterbitkan berlaku untuk semua pemain. Sesudah Day 2 menampilkan Koplak Desa dan SPPG.</p>
@@ -50,7 +51,7 @@ export function mountAdminWorldState(host,{apiUrl=globalThis.window?.SEMESTA_API
     const phase=publish.elements.phase.value;
     publish.querySelector('button[type="submit"]').disabled=busy||!available||phase===snapshot?.world.phase;
   }
-  function validSnapshot(data){return data&&Number.isInteger(data.world?.version)&&data.world.version>=1&&Object.hasOwn(PHASE_LABELS,data.world.phase)&&Array.isArray(data.projects)&&Array.isArray(data.history)&&typeof data.csrfToken==='string'&&data.csrfToken.length>0;}
+  function validSnapshot(data){return data&&Number.isInteger(data.world?.version)&&data.world.version>=1&&Object.hasOwn(PHASE_LABELS,data.world.phase)&&Array.isArray(data.projects)&&Array.isArray(data.facilities)&&Array.isArray(data.history)&&typeof data.csrfToken==='string'&&data.csrfToken.length>0;}
   function render(data,{preserveDraft=false}={}){
     const phaseDraft=preserveDraft&&snapshot?{phase:publish.elements.phase.value,reason:publish.elements.reason.value}:null;
     const projectDrafts=new Map(preserveDraft?[...projects.querySelectorAll('form')].map(form=>[form.dataset.activateProject,{action:form.dataset.projectAction,status:form.dataset.projectStatus,reason:form.elements.reason.value}]):[]);
@@ -58,6 +59,7 @@ export function mountAdminWorldState(host,{apiUrl=globalThis.window?.SEMESTA_API
     find('[data-world-phase]').textContent=PHASE_LABELS[data.world.phase];
     find('[data-world-version]').textContent=`v${data.world.version}`;
     find('[data-world-published]').textContent=timestamp(data.world.publishedAt);
+    find('[data-world-facilities]').textContent=`${data.facilities.filter(f=>f.status==='built').length} bangunan`;
     publish.elements.phase.value=phaseDraft?.phase||data.world.phase;
     publish.elements.reason.value=phaseDraft?.reason||'';publish.elements.reviewed.checked=false;
     find('[data-world-publish-version]').textContent=`Menerbitkan dari versi v${data.world.version}.`;
@@ -84,7 +86,7 @@ export function mountAdminWorldState(host,{apiUrl=globalThis.window?.SEMESTA_API
     history.replaceChildren();
     for(const item of data.history){
       const row=make('li','aw-history-item'),heading=make('div','aw-history-heading');
-      const action=item.action==='activate_project'?'Aktivasi proyek':item.action==='publish'?'Publikasi fase':item.action==='set_project_status'?'Perubahan status proyek':item.action==='complete_project'?'Proyek selesai':'Perubahan dunia';
+      const action=item.action==='activate_project'?'Aktivasi proyek':item.action==='publish'?'Publikasi fase':item.action==='publish_facilities'?'Publikasi fasilitas':item.action==='set_project_status'?'Perubahan status proyek':item.action==='complete_project'?'Proyek selesai':'Perubahan dunia';
       heading.append(make('b','',action));if(item.version||item.worldVersion)heading.append(make('span','',`v${item.version??item.worldVersion}`));
       const actor=item.actorName||item.actor||'Sistem',time=timestamp(item.createdAt||item.publishedAt);
       row.append(heading,make('p','aw-history-meta',`${actor} · ${time}`));

@@ -6,6 +6,8 @@
 
 **Pembaruan implementasi 24 November:** E-01a/E-02a menyediakan satu grant 1.000 koin, alat sesuai profesi saat grant, serta rumah subsidi privat melalui Wisma. Rumah ini tidak mengambil petak perintis/P01 dan tidak mengubah aturan klaim H-03. Progres tugas/dekorasi lama tetap tersimpan; belanja, transfer dan akses rumah perintis belum aktif. Rincian terbaru di dokumen 08; tabel tahap awal Wisma di bawah adalah riwayat fondasi.
 
+**Petunjuk tugas 25 November:** setelah paket diterima dari Bu Rani, status tugas server menyalakan tanda pintu Wisma pada dunia 3D dan minimap serta arah/jarak yang selalu terlihat. Denah rinci memberi titik Wisma yang dapat diketuk langsung. Penanda padam saat paket selesai diantar atau tugas tidak aktif; penanda tidak memberikan hadiah maupun membuka kamar tanpa respons server. Tombol kembali dari denah mengembalikan pemain ke sesi jelajah dan posisi terakhir. ID kamar, hak rumah subsidi dan aturan klaim perintis tidak berubah.
+
 **Tinggal, berkarya, bertetangga, lalu melihat republik berubah.** Rumah memberi tujuan pribadi; pekerjaan memberi aksi yang menyenangkan; pesanan menghubungkan profesi; proyek memberi hasil bersama. Humor Pasca dan warga hadir dalam percakapan singkat serta kejadian kota. Pemain baru tetap bisa menikmati game tanpa menonton episode.
 
 Contoh sesi 15–20 menit yang dituju, bukan durasi yang sudah teruji: pemain keluar rumah, memilih satu dari tiga kebutuhan di papan kampung, mengantar bahan ke Koplak atau membantu proyek, membuat papan nama sendiri, lalu mengunjungi tetangga. Saat keluar, ia sudah memperoleh satu hasil yang terlihat dan mengetahui kegiatan berikutnya. Besok kebutuhan berbeda, tetapi tidak ada hukuman kehilangan rumah atau rentetan hadiah karena absen.

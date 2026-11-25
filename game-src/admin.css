@@ -157,6 +157,7 @@
 #adminView-avatars [data-cards] small{font-family:inherit;font-size:11px;line-height:1.4;text-transform:none;letter-spacing:0;color:#567065}
 
 .planner-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.planner-tools label{display:grid;gap:5px}.planner-tools input,.planner-tools select,.planner-tools button,.planner-body button{padding:10px;border:1px solid #c5d2d1;border-radius:8px;background:#fff;color:#21474e}.planner-body{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:20px;margin:15px 0 30px}.planner-body svg{width:100%;height:min(65vh,650px);background:#dbe5c7;border-radius:16px;touch-action:none;cursor:grab}.planner-body aside{background:#eef2ea;padding:20px;border-radius:16px}.planner-body button{display:block;margin-top:14px}.planner-body [role=button]{cursor:pointer}.planner-body [role=button]:focus rect{stroke:#c84438;stroke-width:2}#legacyWorldLab>summary{padding:18px;cursor:pointer;font-weight:700;background:#eef2f2}@media(max-width:850px){.planner-body{grid-template-columns:1fr}.planner-body svg{height:55vh}}
+.planner-tools [hidden]{display:none!important}.planner-summary{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:0 0 14px;padding:20px 24px;border:1px solid #cddfd4;border-radius:18px;background:linear-gradient(120deg,#e2f0e8,#f4f4df)}.planner-summary h3{margin:5px 0;font-size:clamp(20px,2vw,30px);color:#173d35}.planner-summary p{margin:0;color:#527266}.planner-summary-count{font-size:44px;font-weight:800;line-height:.8;color:#197653}.planner-summary-count small{display:block;margin-top:12px;font-size:11px;letter-spacing:.14em}.planner-path{display:flex;gap:8px;margin-bottom:14px;overflow:auto}.planner-path button{white-space:nowrap;padding:10px 15px;border:1px solid #d1dfd6;border-radius:999px;background:#f4f7f2;color:#31594b;cursor:pointer}.planner-path button.active{background:#176c50;color:white;border-color:#176c50}.planner-path button:disabled{opacity:.45;cursor:default}.planner-map{min-width:0}.planner-map svg{display:block;height:auto;max-height:none}.planner-map[data-scope=atlas] svg{background:#286576;aspect-ratio:12/7}.planner-map[data-scope=region] svg,.planner-map[data-scope=site]:not([data-city=jakarta]) svg{background:#286576;aspect-ratio:1}.planner-map[data-scope=site][data-city=jakarta] svg{aspect-ratio:7/6}.planner-map .planner-pin{cursor:pointer}.planner-map .planner-pin circle{fill:#f6db95;stroke:#174c4d;stroke-width:4}.planner-map .planner-pin text{fill:#143d40;font:bold 23px Arial,sans-serif}.planner-map .planner-pin:hover circle,.planner-map .planner-pin.selected circle,.planner-map .planner-pin:focus circle{fill:#f6a953;stroke:#fff;stroke-width:5}.planner-map .planner-pin-label{fill:#fff9df;stroke:#123e45;stroke-width:3;paint-order:stroke;letter-spacing:.02em;font:bold 32px Arial,sans-serif;pointer-events:none}.planner-body aside{min-width:0}.planner-body aside h3{font-size:22px;line-height:1.15;color:#173d35}.planner-body aside p{line-height:1.5}.planner-list-heading{margin:20px 0 9px;font-size:11px;letter-spacing:.12em;font-weight:800;color:#5c766b}.planner-area-group{border-top:1px solid #d3dfd5;padding:9px 0}.planner-area-group summary{cursor:pointer;font-weight:700;color:#245442}.planner-area-group button,.planner-body [data-area-list]>button{display:block;width:100%;text-align:left;margin:4px 0;padding:9px 10px;border-radius:8px;cursor:pointer}.planner-area-group button:hover,.planner-body [data-area-list]>button:hover,.planner-body [data-area-list]>button.selected{background:#dcece0}.planner-body [data-area-list]{max-height:360px;overflow:auto;padding-right:4px}.planner-body aside>[data-admin-view]{width:100%;cursor:pointer}.planner-body{grid-template-columns:minmax(0,1fr) minmax(250px,310px)}@media(max-width:850px){.planner-summary{padding:16px}.planner-summary-count{font-size:32px}.planner-body{grid-template-columns:1fr}.planner-body [data-area-list]{max-height:300px}}@media(max-width:520px){.planner-tools label{flex:1 1 100%}.planner-tools input,.planner-tools select{width:100%}}
 
 /* Admin shell: clear page hierarchy and a real mobile navigation drawer. */
 .admin-body{--admin-ink:#19332e;--admin-muted:#62756f;--admin-line:#dbe5df;--admin-accent:#167052;background:radial-gradient(circle at 86% -15%,#dcece1 0,transparent 38%),#f5f7f2}
@@ -214,3 +215,28 @@
   .admin-body .visitor-card,.admin-body .overview-card{padding:15px}.admin-body .planner-body svg{height:50vh;min-height:300px}
 }
 @media(max-width:400px){.admin-body .visitor-filters{grid-template-columns:1fr}.admin-body .visitor-filters>label:first-child{grid-column:auto}.admin-body .local-banner #adminLocationLabel{font-size:11px}}
+#adminView-world .planner-map svg{height:auto;min-height:0}
+#adminView-world .planner-map .planner-pin-label{pointer-events:auto;cursor:pointer}
+@media(max-width:650px){
+  #adminView-world .planner-summary{align-items:flex-start;gap:10px;padding:14px}
+  #adminView-world .planner-summary h3{font-size:21px;line-height:1.15}
+  #adminView-world .planner-summary p{font-size:12px;line-height:1.45}
+  #adminView-world .planner-summary-count{flex:none;font-size:28px}
+  #adminView-world .planner-path{gap:6px;scrollbar-width:thin}
+  #adminView-world .planner-path button{min-height:42px;padding:8px 11px;font-size:12px}
+  #adminView-world .planner-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  #adminView-world .planner-tools label{grid-column:1/-1;min-width:0;font-size:12px}
+  #adminView-world .planner-tools :is(input,select){width:100%;min-height:44px;font-size:14px}
+  #adminView-world .planner-tools button{min-width:0;min-height:44px;padding:8px;font-size:12px;white-space:normal;overflow-wrap:anywhere}
+  #adminView-world .planner-tools [data-refresh-world]{grid-column:1/-1}
+  #adminView-world .planner-body{display:flex;flex-direction:column;gap:10px}
+  #adminView-world .planner-body aside{padding:14px}
+  #adminView-world .planner-body aside h3{font-size:20px;overflow-wrap:anywhere}
+  #adminView-world .planner-body aside p{font-size:12px}
+  #adminView-world .planner-body [data-area-list]{max-height:180px;overflow-y:auto}
+  #adminView-world .planner-body [data-area-list] button{min-height:42px;font-size:12px;white-space:normal;overflow-wrap:anywhere}
+  #adminView-world .planner-map svg{width:100%;height:auto;max-height:none}
+  #adminView-world .planner-map[data-scope=atlas] svg{aspect-ratio:12/7}
+  #adminView-world .planner-map[data-scope=region] svg,#adminView-world .planner-map[data-scope=site] svg{aspect-ratio:1}
+  #adminView-world .planner-map{min-width:0;overflow:hidden}
+}

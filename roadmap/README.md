@@ -1,5 +1,7 @@
 # Roadmap Republik Wkwkwk
 
+**Keputusan game 25 November 2026 (paket kerja belum rilis):** Tata Wilayah memfilter lima wilayah dan membaca keadaan peta jelajah dari server, bukan urutan episode. Jakartawa menampilkan dua belas fasilitas umum yang disetujui untuk dibangun; lima tapak ekonomi tetap lahan. Status bangunan dicatat pada `world_facilities` dengan versi/audit dunia. Login akun lengkap langsung memakai avatar V15 yang tersimpan; perubahan avatar tetap lewat menu di peta. Migrasi bangunan belum dijalankan pada database rilis. Lihat [handover](03-HANDOVER-SERVER.md).
+
 **Paket admin 25 November 2026 (branch kerja server):** navigasi 11 halaman dengan rute sendiri dan layout responsif sudah diimplementasikan serta dibuild di worktree terpisah. Checkout publik `main` tetap pada rilis Git sebelumnya sampai paket ini dipublikasikan. Status implementasi dan penerimaan terpisah di `ADM-04-impl/qa`, dengan rincian pada [audit admin](09-AUDIT-PANEL-ADMIN.md) dan [handover server](03-HANDOVER-SERVER.md).
 
 **Diperbarui 24 November 2026.** Acuan pengembangan game dan handover lokal–server. Konsep ini menggabungkan arahan pemilik proyek, gagasan server, serta kondisi kode pada baseline terbaru `5736160`. Paket revisi sinematik, lanskap dan usulan warga masih lokal; tidak ada push otomatis.
@@ -47,6 +49,7 @@
 | 2026-11-23 | Identitas permainan berupa Kartu Warga Republik. Email dan Google memverifikasi akses akun, bukan identitas hukum/KYC dokumen. |
 | 2026-11-23 | Saran avatar mengikuti profesi dan gender; perubahan manual tetap milik pemain. Seluruh 23 profesi awal memiliki dua pilihan model. |
 | 2026-11-23 | Satu klik kota membuka peta wilayah. Tombol bekas simbol lokasi berarti reset pan/zoom; labelnya menjadi **Lihat semua**. |
+| 2026-11-25 | Tata Wilayah admin menampilkan seluruh atlas, lima kawasan per kota dan denah kota. Jakartawa tetap satu-satunya kota dengan denah bangunan rinci; empat kota lain berstatus lahan belum dibangun. |
 | 2026-11-23 | Prioritas berikutnya: dunia tersimpan server → tiga kegiatan + proyek → rumah → sosial/pasar → perluasan wilayah. Jenis proyek berikut belum diputuskan hasil survei. |
 | 2026-11-23 | Dunia resmi dimulai setelah Day 2. Rumah contoh P01 menjadi proyek uji yang perlu aktivasi admin; tidak menggantikan hasil survei. Playback/seek/ekspor tidak menerbitkan dunia. SMTP dan Google dikerjakan nanti di server. |
 | 2026-11-23 | Pemilik menyetujui kamar dasar untuk semua akun melalui Wisma Warga, dibuka dengan tugas pengantar singkat. Rumah berkembang lewat kegiatan; hadiah follower hanya kosmetik opsional, integrasi klaim belum dibuat. |

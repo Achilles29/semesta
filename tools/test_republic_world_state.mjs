@@ -3,7 +3,7 @@ import {createWorldStateStore,publicWorldSnapshot,startSharedWorldSync} from '..
 import {getWorldPhase,setWorldPhase,usePublishedWorldPhase,applyPublishedWorldPhase} from '../game-src/republic-world-layout.js';
 
 const project={id:'jakartawa-home-01',name:'Rumah contoh P01',plotId:'P01',city:'jakarta',position:{x:29,z:-28},workPoint:{x:29,z:-21.5},depot:{x:22,z:-10},radius:3,required:12,delivered:0,installed:0,version:1,status:'draft'};
-const snapshot=(v=1,phase='after-day2',p=project)=>({world:{id:'republic',version:v,phase,publishedAt:'2026-11-23T00:00:00Z'},projects:[p]});
+const snapshot=(v=1,phase='after-day2',p=project)=>({world:{id:'republic',version:v,phase,publishedAt:'2026-11-23T00:00:00Z'},projects:[p],facilities:[]});
 let changes=0;const a=createWorldStateStore({onChange:()=>changes++}),b=createWorldStateStore();
 a.apply(snapshot());b.apply(snapshot());assert.deepEqual(a.get(),b.get());
 assert.equal(changes,1);a.apply(snapshot());assert.equal(changes,1,'Polling same snapshot must not rerender');
@@ -15,6 +15,9 @@ a.apply(snapshot());assert.deepEqual(a.get(),b.get(),'Old phase version cannot r
 a.apply(snapshot(2,'after-day2',{...project,version:2,status:'active'}));assert.equal(a.get().projects[0].installed,1,'Late project read cannot rewind contribution');
 assert.throws(()=>publicWorldSnapshot(snapshot(3,'bad')));
 assert.throws(()=>publicWorldSnapshot(snapshot(3,'after-day2',{...project,installed:99})));
+const published={...snapshot(4),facilities:[{id:'masjid',city:'jakarta',status:'built'}]};
+const facilityStore=createWorldStateStore();facilityStore.apply(published);assert.equal(facilityStore.get().facilities[0].id,'masjid');
+assert.throws(()=>publicWorldSnapshot({...published,facilities:[published.facilities[0],published.facilities[0]]}));
 assert.throws(()=>{a.get().projects[0].installed=99;},TypeError);
 usePublishedWorldPhase();applyPublishedWorldPhase('after-day2');
 globalThis.localStorage={getItem:()=>JSON.stringify({phase:'before-day2'}),setItem:()=>{throw new Error('must not write');}};

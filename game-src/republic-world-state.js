@@ -18,7 +18,12 @@ export function publicWorldSnapshot(value){
     ids.add(p.id);
     return {id:p.id,name:p.name,plotId:p.plotId,city:p.city,status:p.status,version:p.version,required:p.required,delivered:p.delivered,installed:p.installed,radius:p.radius,position:{...p.position},workPoint:{...p.workPoint},depot:{...p.depot}};
   });
-  return freeze({world:{id:w.id,phase:w.phase,version:w.version,publishedAt:w.publishedAt||null},projects});
+  const facilityIds=new Set();
+  const facilities=(value.facilities||[]).map(f=>{
+    if(!f||typeof f.id!=='string'||!f.id||facilityIds.has(f.id)||typeof f.city!=='string'||!['built','planned'].includes(f.status))throw new Error('Status fasilitas server tidak valid.');
+    facilityIds.add(f.id);return {id:f.id,city:f.city,status:f.status};
+  });
+  return freeze({world:{id:w.id,phase:w.phase,version:w.version,publishedAt:w.publishedAt||null},projects,facilities});
 }
 
 export function createWorldStateStore({onChange=()=>{}}={}){
@@ -30,7 +35,7 @@ export function createWorldStateStore({onChange=()=>{}}={}){
     const projects=next.projects.map(p=>prior.get(p.id)?.version>p.version?prior.get(p.id):p);
     // A delayed response cannot erase already observed projects at the same version.
     if(snapshot&&next.world.version===snapshot.world.version)for(const p of snapshot.projects)if(!projects.some(item=>item.id===p.id))projects.push(p);
-    const merged=freeze({world:next.world,projects});
+    const merged=freeze({world:next.world,projects,facilities:next.facilities});
     if(JSON.stringify(merged)===JSON.stringify(snapshot))return snapshot;
     snapshot=merged;onChange(snapshot);return snapshot;
   }};

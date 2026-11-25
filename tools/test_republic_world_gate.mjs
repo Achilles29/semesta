@@ -42,42 +42,42 @@ try{
     await Promise.resolve();
     assert.equal(active('exploreScreen'),false,'A delayed first success must not undo deliberate map navigation by restoring old exploration');
     assert.ok(active('regionScreen'));assert.match($('#regionTitle').textContent,/Bandunggul/);
-    assert.equal($('#enterRegionalLocation').disabled,false);
+    assert.equal($('#regionalMap').getAttribute('aria-busy'),'false');
     assert.equal(JSON.parse(localStorage.getItem('republik-wkwkwk-state-v2')).screen,'region');
     assert.equal($('.avatar-loading'),null,'Cancelled restoration never starts a WebGL world load');
   }else{
   assert.equal($('.build-notice'),null);assert.equal(getSharedWorldSnapshot(),null);
-  assert.equal($('#enterLocation').disabled,true);assert.equal($('#enterRegionalLocation').disabled,true);
+  assert.equal($('#cityMapArt').getAttribute('aria-busy'),'true');assert.equal($('#regionalMap').getAttribute('aria-busy'),'true');
   assert.equal($('#sharedWorldNotice').hidden,false);assert.equal($('#retrySharedWorld').hidden,true);
   assert.equal($('[data-world-phase]'),null,'Public phase publication controls are absent');
   $('[data-destination="bandung"]').click();assert.ok(active('regionScreen'));assert.match($('#regionTitle').textContent,/Bandunggul/);
   $('[data-district="bandung-forest"]').click();assert.match($('#regionLocationTitle').textContent,/Hutan Bandunggul/);
-  $('#enterRegionalLocation').dispatchEvent(new Event('click'));
-  assert.equal(active('exploreScreen'),false,'The handler also gates exploration when a disabled button event is dispatched');
+  assert.equal(active('exploreScreen'),false,'A map tap waits for the first server snapshot');
   $('#backToWorldFromRegion').click();$('[data-destination="jakarta"]').click();$('#openCapitalPlan').click();
   assert.ok(active('cityScreen'),'Detailed map remains available while the server request is pending');
   assert.match($('#worldPhaseStatus').textContent,/MENUNGGU/);
-  assert.equal($('#enterLocation').disabled,true,'A legacy local after-day2 phase cannot unlock the world');
+  assert.equal($('#cityMapArt').getAttribute('aria-busy'),'true','A legacy local phase cannot unlock the world');
 
   mode='offline';releaseInitial(response({error:'World unavailable'},503));
   await waitFor(()=>!$('#retrySharedWorld').hidden,'Failed first read offers a global retry');
   assert.equal(getSharedWorldSnapshot(),null);assert.equal($('[data-world-retry]').hidden,false);
-  assert.match($('#sharedWorldNotice').textContent,/peta tetap dapat dibuka/i);assert.equal($('#enterLocation').disabled,true);
+  assert.match($('#sharedWorldNotice').textContent,/peta tetap dapat dibuka/i);assert.equal($('#cityMapArt').getAttribute('aria-busy'),'true');
   $('#backToWorld').click();assert.ok(active('worldScreen'));$('[data-destination="makassar"]').click();assert.match($('#regionTitle').textContent,/Makasabar/);
 
   mode='invalid';let count=reads;$('#retrySharedWorld').click();
   await waitFor(()=>reads>count&&!$('#retrySharedWorld').hidden,'Invalid retry remains recoverable');
   assert.equal(getSharedWorldSnapshot(),null,'A malformed response cannot unlock exploration');
-  assert.equal($('#enterRegionalLocation').disabled,true);
+  assert.equal($('#regionalMap').getAttribute('aria-busy'),'true');
 
   mode='online';count=reads;$('#retrySharedWorld').click();
   await waitFor(()=>reads>count&&getSharedWorldSnapshot()?.world.version===3,'A successful retry publishes the server snapshot');
-  assert.equal($('#enterRegionalLocation').disabled,false);assert.equal($('#enterLocation').disabled,false);assert.equal($('#sharedWorldNotice').hidden,true);
+  assert.equal($('#regionalMap').getAttribute('aria-busy'),'false');assert.equal($('#cityMapArt').getAttribute('aria-busy'),'false');assert.equal($('#sharedWorldNotice').hidden,true);
   assert.ok(active('regionScreen'),'Recovering the initial read does not unexpectedly leave the selected map');
   assert.match($('#regionTitle').textContent,/Makasabar/,'Retry preserves the selected destination');
   $('#backToWorldFromRegion').click();$('[data-destination="jakarta"]').click();$('#openCapitalPlan').click();
   assert.equal(document.querySelectorAll('#cityMapArt [data-built="true"]').length,3);
   $('[data-location="housing"]').click();
+  assert.ok(active('exploreScreen'),'One tap on a destination enters the world after the server snapshot');$('#backToCityQuick').click();assert.ok(active('cityScreen'));
   applySharedWorldSnapshot({...snapshot,projects:[{...project,version:4,status:'active',delivered:2,installed:1}]});
   assert.match($('#locationTag').textContent,/P01 1\/12/);assert.equal($('#cityMapArt [data-plot="P01"]').dataset.installed,'1');
   applySharedWorldSnapshot({...snapshot,projects:[{...project,version:26,status:'completed',delivered:12,installed:12}]});
@@ -89,7 +89,7 @@ try{
   const cachedShow=new Event('pageshow');Object.defineProperty(cachedShow,'persisted',{value:true});window.dispatchEvent(cachedShow);
   mode='offline';count=reads;$('[data-world-retry]').click();
   await waitFor(()=>reads>count&&!$('[data-world-retry]').hidden,'A page restored from back/forward cache can still refresh world state');
-  assert.equal($('#enterLocation').disabled,false,'An outage after a valid snapshot retains exploration availability');
+  assert.equal($('#cityMapArt').getAttribute('aria-busy'),'false','An outage after a valid snapshot retains exploration availability');
   assert.match($('#sharedWorldNotice').textContent,/Keadaan terakhir tetap ditampilkan/);
   assert.equal($('#cityMapArt [data-plot="P01"]').dataset.projectStatus,'completed','Offline retry retains already observed project progress');
   assert.equal(localStorage.getItem('republic-world-phase-v1'),JSON.stringify({phase:'after-day2'}),'Public synchronization never rewrites preview storage');

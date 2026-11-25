@@ -10,6 +10,7 @@ const cases=[[320,568,true],[360,640,true],[390,844,true],[768,1024,true],[1366,
 for(const [width,height,coarse] of cases){
   const layout=worldHudLayout(width,height,{coarse}),r=layout.regions;
   const visible=['header','nav','minimap','online','home','activity','action','chatAction','run','zoom'];
+  if(!layout.landscape)visible.push('waypoint');
   if(layout.touch)visible.push('joystick');if(!layout.phone&&!layout.landscape&&!layout.touch)visible.push('hint');
   for(const key of visible){const a=r[key];assert.ok(a.x>=0&&a.y>=0&&a.width>0&&a.height>0&&a.x+a.width<=width+.1&&a.y+a.height<=height+.1,`${width}x${height}: ${key} outside viewport`);}
   for(let i=0;i<visible.length;i++)for(let j=i+1;j<visible.length;j++)assert.ok(!overlaps(r[visible[i]],r[visible[j]]),`${width}x${height}: ${visible[i]} overlaps ${visible[j]}`);

@@ -19,6 +19,7 @@ for(const route of WORLD_ROUTES)for(let j=1;j<route.points.length;j++){const a=r
 assert.equal(terrainHeight(700,-1000),-3,'Sea separates Semarame from mainland');
 assert.equal(clampWorldZoom(.01),2.2);assert.equal(clampWorldZoom(100),24);assert.equal(clampWorldZoom(8),8);assert.equal(clampWorldZoom(NaN),7.2);
 assert.ok(worldLabelVisible({distance:9,screenX:.3}));assert.ok(!worldLabelVisible({distance:24,screenX:0}));assert.ok(!worldLabelVisible({distance:4,screenX:.9}));assert.ok(!worldLabelVisible({distance:4,screenX:0,self:true}));
+assert.ok(worldLabelVisible({distance:30,screenX:.4,npc:true}),'Intentional character names remain visible farther away');assert.ok(!worldLabelVisible({distance:40,screenX:0,npc:true}));
 for(const city of Object.keys(WORLD_DESTINATIONS)){const region=getRegionalLayout(city);assert.equal(region.city,city);assert.equal(new Set(region.districts.map(d=>d.kind)).size,5,'Every city region exposes urban, village, countryside, forest and mountains');assert.ok(region.districts.every(d=>d.city===city));assert.ok(region.bounds.maxX-region.bounds.minX<2000,'Regional viewport is not the national atlas');for(const d of region.districts){assert.ok(terrainHeight(d.entry.x,d.entry.z)>=0,'District entrance is on physical land');assert.ok(d.entry.x>=region.bounds.minX&&d.entry.x<=region.bounds.maxX&&d.entry.z>=region.bounds.minZ&&d.entry.z<=region.bounds.maxZ);}}
 assert.equal(CAPITAL_LAYOUT.housingPlots.length,24);assert.equal(CAPITAL_LAYOUT.housingPlots.reduce((s,p)=>s+p.capacity,0),48);
 assert.deepEqual(projectWorldPoint(CAPITAL_LAYOUT.bounds.minX,CAPITAL_LAYOUT.bounds.minZ),{x:0,y:0});assert.deepEqual(projectWorldPoint(CAPITAL_LAYOUT.bounds.maxX,CAPITAL_LAYOUT.bounds.maxZ),{x:100,y:100});
@@ -68,6 +69,7 @@ const distant=moveWorldPosition({x:260,y:terrainHeight(260,100),z:100},{x:4,z:1}
 const wallSlide=moveWorldPosition({x:0,y:0,z:0},{x:8,z:5},{colliders:[{minX:1,maxX:2,minZ:-10,maxZ:10,maxY:4}]});assert.ok(wallSlide.x<1&&wallSlide.z>4.9,'Swept steps prevent tunneling while allowing sliding');
 
 const roster=worldResidents();assert.deepEqual(roster.map(c=>c.id),['pasca-bowow','bu-rani'],'Only the president and new citizen clerk are deliberate NPCs; episode cast must not crowd public exploration');assert.ok(WORLD_RESIDENT_LIMIT>=roster.length);
+assert.deepEqual(roster.map(c=>c.name),['Pasca Bowow','Bu Rani']);assert.ok(roster.every(c=>!String(c.role).includes('NPC')));
 for(const c of roster){assert.ok(c.name&&c.role);validateAvatarConfig(worldAvatarConfig(c));assert.ok(Number.isFinite(c.home.x)&&Number.isFinite(c.home.z));}
 for(const city of Object.keys(WORLD_DESTINATIONS).filter(id=>id!=='jakarta')){assert.equal(worldResidents(city).length,2,'Walking to the capital reveals the same two intentional NPCs');const marker=find('FutureCityLandmark_'+city);assert.ok(marker);const d=WORLD_DESTINATIONS[city];assert.equal(marker.position.x,d.center.x);assert.equal(marker.position.z,d.center.z);assert.ok(!marker.getObjectByName('Day2WelcomeStage'),'Planned city has no duplicated capital');}
 

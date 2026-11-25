@@ -1,5 +1,9 @@
 # Audit kesesuaian seluruh panel admin
 
+## Keputusan Tata Wilayah terkini — 25 November 2026
+
+Tata Wilayah sekarang memfilter kota/kawasan dan menampilkan keadaan dunia jelajah yang dibaca dari `world_state`, termasuk daftar `facilities` yang berversi. Tidak ada pilihan tampilan berdasarkan Day konten. Dua belas fasilitas Jakartawa tampil sebagai terbangun setelah migrasi resmi dijalankan; lima tapak ekonomi tetap lahan. Hunian & ekonomi membedakan status terbangun dari rencana menggunakan respons server. Jika server gagal dibaca, panel menyatakan status belum terverifikasi. Uraian lapisan terbit/rencana pada audit terdahulu di bawah ini adalah riwayat implementasi yang telah diganti.
+
 ## Navigasi admin per halaman — paket worktree 25 November 2026
 
 Sebelas menu memakai rute kanonis `/admin/{menu}`, method controller dan file view sendiri. Layout, autentikasi, serta sidebar dipakai bersama; `Admin::index()` hanya mengalihkan URL lama `?view=` untuk menjaga tautan tersimpan. Filter log, inbox, direktori, dan galeri hanya tinggal di URL halaman masing-masing; klik sidebar membuka rute bersih. Periode log baku 30 hari tidak menambah `?visitorDays=30` ke URL; periode lain tetap dapat dibagikan hanya pada `/admin/visitors`. Server merender satu partial halaman, dan entry JavaScript menginisialisasi modul sesuai halaman sehingga Studio Avatar/WebGL tidak ikut dimulai saat Log pengunjung dibuka. Sidebar menampilkan kelompok Dunia & warga, Cerita & aset, Komunitas, dan Sistem; di layar kecil menjadi drawer dengan tombol buka/tutup dan backdrop. Ini perubahan antarmuka/admin, bukan publikasi dunia game.
@@ -39,3 +43,7 @@ Tugas berikut: rilis E-01a/E-02a, H-03 klaim, H-04 akses tapak, E-03 siklus usah
 ## Revisi Tata Wilayah dan usulan ? baseline 5736160
 
 Tata Wilayah sekarang dibuka pada denah kanonis Jakartawa: 48 reservasi, 24 fondasi, panggung, Koplak/SPPG sesuai fase server, 17 fasilitas rencana, sungai, danau dan taman. Lapisan dunia terbit tidak memasukkan fasilitas Day 3. Pan/zoom, pencarian dan detail menggunakan koordinat sumber game. Perubahan fase/proyek tetap melalui Dunia bersama. Ini belum editor untuk menyeret/menerbitkan tapak resmi. Editor aset bebas lama berada dalam details terpisah dan baru memuat renderer ketika dibuka. Inbox menerima sumber Game dan dapat meninjau status; pemain hanya membaca usulannya sendiri.
+
+## Cakupan atlas Tata Wilayah — baseline 6dd2461, 25 November 2026
+
+Panel sebelumnya langsung membuka denah Jakartawa sehingga empat kota dan 25 kawasan yang sudah ada pada peta game tidak tampak. Jalur admin kini atlas republik → peta regional lima kawasan tiap kota → denah kota, semuanya membaca `WORLD_DESTINATIONS` dan `getRegionalLayout` yang sama dengan jelajah. Jakartawa mempertahankan denah rinci, fase server serta lapisan terbit/rencana. Empat kota lain memakai denah lahan belum dibangun dari peta game; daftar kawasan tidak mengklaim adanya permukiman atau fasilitas jadi. Editor bebas `world_scenes` tetap terpisah dan tidak menerbitkan dunia. Batas penerimaan browser/perangkat dan rilis domain tercatat pada `ADM-03b-qa`.

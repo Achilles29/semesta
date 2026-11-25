@@ -58,16 +58,9 @@
     "file": "assets/citizen-roster-BHauQvJI.js",
     "name": "citizen-roster"
   },
-  "_citizen-story-homes-BY4_b7-o.js": {
-    "file": "assets/citizen-story-homes-BY4_b7-o.js",
-    "name": "citizen-story-homes"
-  },
-  "_civic-development-layout-4kTYNL4H.js": {
-    "file": "assets/civic-development-layout-4kTYNL4H.js",
-    "name": "civic-development-layout",
-    "imports": [
-      "_citizen-story-homes-BY4_b7-o.js"
-    ]
+  "_civic-development-layout-BkbJGxNg.js": {
+    "file": "assets/civic-development-layout-BkbJGxNg.js",
+    "name": "civic-development-layout"
   },
   "_preload-helper-CRzLMJPS.js": {
     "file": "assets/preload-helper-CRzLMJPS.js",
@@ -80,15 +73,22 @@
       "_three.module-VqYmqyiZ.js"
     ]
   },
-  "_republic-capital-scene-EX2gGd0X.js": {
-    "file": "assets/republic-capital-scene-EX2gGd0X.js",
+  "_republic-capital-scene-CT35ZfHL.js": {
+    "file": "assets/republic-capital-scene-CT35ZfHL.js",
     "name": "republic-capital-scene",
     "imports": [
       "_three.module-VqYmqyiZ.js",
-      "_citizen-story-homes-BY4_b7-o.js"
+      "_civic-development-layout-BkbJGxNg.js"
     ],
     "assets": [
       "assets/bgn-logo-official-CNL6oYL0.png"
+    ]
+  },
+  "_republic-map-DaZJT6uI.js": {
+    "file": "assets/republic-map-DaZJT6uI.js",
+    "name": "republic-map",
+    "imports": [
+      "_civic-development-layout-BkbJGxNg.js"
     ]
   },
   "_signature-homes-D0aYZ5-3.js": {
@@ -100,29 +100,28 @@
     "name": "three.module"
   },
   "game-src/admin-city-planner.js": {
-    "file": "assets/admin-city-planner-BFJnlUH3.js",
+    "file": "assets/admin-city-planner-Bhd4l-YF.js",
     "name": "admin-city-planner",
     "src": "game-src/admin-city-planner.js",
     "isDynamicEntry": true,
     "imports": [
-      "_citizen-story-homes-BY4_b7-o.js",
-      "_civic-development-layout-4kTYNL4H.js",
+      "_civic-development-layout-BkbJGxNg.js",
+      "_republic-map-DaZJT6uI.js",
       "_signature-homes-D0aYZ5-3.js"
     ]
   },
   "game-src/admin-development.js": {
-    "file": "assets/admin-development-DWwdPYD2.js",
+    "file": "assets/admin-development-CiDgjwq5.js",
     "name": "admin-development",
     "src": "game-src/admin-development.js",
     "isDynamicEntry": true,
     "imports": [
-      "_citizen-story-homes-BY4_b7-o.js",
-      "_citizen-roster-BDE-hLIw.js",
-      "_civic-development-layout-4kTYNL4H.js"
+      "_civic-development-layout-BkbJGxNg.js",
+      "_citizen-roster-BDE-hLIw.js"
     ]
   },
   "game-src/admin-main.js": {
-    "file": "assets/admin-Rt6aGz-4.js",
+    "file": "assets/admin-CvjqrQGZ.js",
     "name": "admin",
     "src": "game-src/admin-main.js",
     "isEntry": true,
@@ -140,7 +139,7 @@
     ]
   },
   "game-src/admin-world-state.js": {
-    "file": "assets/admin-world-state-Dm1tYtvT.js",
+    "file": "assets/admin-world-state-BW1q00MB.js",
     "name": "admin-world-state",
     "src": "game-src/admin-world-state.js",
     "isDynamicEntry": true
@@ -168,7 +167,7 @@
     "src": "game-src/citizen-home.css"
   },
   "game-src/main.js": {
-    "file": "assets/game-DzlWuXtv.js",
+    "file": "assets/game-Ct0P6wmU.js",
     "name": "game",
     "src": "game-src/main.js",
     "isEntry": true,
@@ -176,7 +175,8 @@
       "_avatar-runtime-B0DdHfEa.js",
       "_citizen-roster-BHauQvJI.js",
       "_avatar-catalog-thumbnails-9GNoDvjg.js",
-      "_citizen-story-homes-BY4_b7-o.js",
+      "_civic-development-layout-BkbJGxNg.js",
+      "_republic-map-DaZJT6uI.js",
       "_preload-helper-CRzLMJPS.js"
     ],
     "dynamicImports": [
@@ -185,18 +185,17 @@
     ]
   },
   "game-src/production-studio.js": {
-    "file": "assets/production-studio-CslVmqNn.js",
+    "file": "assets/production-studio-w1oglLXX.js",
     "name": "production-studio",
     "src": "game-src/production-studio.js",
     "isDynamicEntry": true,
     "imports": [
       "_citizen-roster-BHauQvJI.js",
-      "_civic-development-layout-4kTYNL4H.js",
+      "_civic-development-layout-BkbJGxNg.js",
       "_three.module-VqYmqyiZ.js",
       "_avatar-runtime-B0DdHfEa.js",
       "_signature-homes-D0aYZ5-3.js",
-      "_republic-capital-scene-EX2gGd0X.js",
-      "_citizen-story-homes-BY4_b7-o.js",
+      "_republic-capital-scene-CT35ZfHL.js",
       "_production-props-6c4D9e-3.js",
       "_citizen-roster-BDE-hLIw.js",
       "_preload-helper-CRzLMJPS.js"
@@ -211,7 +210,7 @@
     "src": "game-src/republic-construction.css"
   },
   "game-src/republic-openworld.js": {
-    "file": "assets/republic-openworld-DxIEggeg.js",
+    "file": "assets/republic-openworld-taEbnC86.js",
     "name": "republic-openworld",
     "src": "game-src/republic-openworld.js",
     "isDynamicEntry": true,
@@ -219,8 +218,9 @@
       "game-src/main.js",
       "_three.module-VqYmqyiZ.js",
       "_citizen-roster-BHauQvJI.js",
-      "_republic-capital-scene-EX2gGd0X.js",
-      "_citizen-story-homes-BY4_b7-o.js",
+      "_republic-capital-scene-CT35ZfHL.js",
+      "_civic-development-layout-BkbJGxNg.js",
+      "_republic-map-DaZJT6uI.js",
       "_signature-homes-D0aYZ5-3.js",
       "_avatar-runtime-B0DdHfEa.js"
     ],

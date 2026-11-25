@@ -7,6 +7,9 @@ import {REPUBLIC_RIVER,REPUBLIC_LAKE,waterDistance} from '../game-src/republic-n
 import {terrainHeight,regionalRoadDistance} from '../game-src/republic-world-layout.js';
 import {STORY_HOMES} from '../game-src/citizen-story-homes.js';
 import {signatureHome} from '../game-src/signature-homes.js';
+import {CIVIC_FACILITIES} from '../game-src/civic-development-layout.js';
+import {createCivicFacilities} from '../game-src/civic-facilities-geometry.js';
+import {sitePlanSvg} from '../game-src/republic-map.js';
 import {mountAdminCityPlanner} from '../game-src/admin-city-planner.js';
 import {openCitizenProposals} from '../game-src/citizen-proposals.js';
 assert.ok(republicDaylight(Date.parse('2026-11-24T05:00:00Z')).day>.99);
@@ -21,9 +24,28 @@ for(const h of STORY_HOMES)assert.ok(waterDistance(h.x,h.z)>20,'Stable homes rem
 context.dispose();stream.dispose();for(const set of Object.values(context.resources))for(const r of set)r.dispose();
 const win=new Window({url:'http://localhost/project/'});for(const n of ['window','document','Event','CustomEvent','FormData'])globalThis[n]=n==='window'?win:win[n];
 const host=document.createElement('div');document.body.append(host);let posted=[];
-globalThis.fetch=async(url,opt={})=>({ok:true,json:async()=>String(url).includes('world_state')?{world:{phase:'after-day2'}}:opt.method==='POST'?(posted.push(JSON.parse(opt.body)),{csrfToken:'token',proposals:[{comment:'Taman bermain',status:'baru'}]}):{csrfToken:'token',proposals:[]}});
-const planner=mountAdminCityPlanner(host,{apiUrl:'/api'});await new Promise(r=>setImmediate(r));assert.equal(host.querySelectorAll('g[role=button]').length,92); // 48 homes +24 plots+stage+2 buildings+17 plans
-host.querySelector('[data-layer]').value='live';host.querySelector('[data-layer]').dispatchEvent(new Event('change'));assert.equal(host.querySelectorAll('g[role=button]').length,75);
+const built=CIVIC_FACILITIES.filter(f=>f.category!=='economy').map(f=>({id:f.id,city:'jakarta',status:'built'}));
+const civicResources={geometries:new Set(),materials:new Set(),textures:new Set()},civic=createCivicFacilities({parent:new THREE.Group(),...civicResources,heightAt:terrainHeight});
+civic.apply(Object.fromEntries(built.map(f=>[f.id,1])));assert.equal(civic.buildings.size,17);
+for(const f of CIVIC_FACILITIES){const building=civic.buildings.get(f.id);assert.equal(building.steps.every(step=>step.obj.visible),f.category!=='economy',`${f.name} has the wrong publication status`);}
+civic.dispose();for(const set of Object.values(civicResources))for(const resource of set)resource.dispose();
+globalThis.fetch=async(url,opt={})=>({ok:true,json:async()=>String(url).includes('world_state')?{world:{phase:'after-day2',version:2},facilities:built}:opt.method==='POST'?(posted.push(JSON.parse(opt.body)),{csrfToken:'token',proposals:[{comment:'Taman bermain',status:'baru'}]}):{csrfToken:'token',proposals:[]}});
+const planner=mountAdminCityPlanner(host,{apiUrl:'/api'});await new Promise(r=>setImmediate(r));
+assert.equal(host.querySelectorAll('.planner-pin').length,5,'Admin atlas shows all five canonical cities');
+assert.equal(host.querySelectorAll('.planner-area-group').length,5);
+assert.equal(host.querySelectorAll('[data-open-district]').length,25,'All canonical districts remain discoverable');
+host.querySelector('[data-city-filter]').value='semarang';host.querySelector('[data-city-filter]').dispatchEvent(new Event('change'));assert.match(host.querySelector('[data-title]').textContent,/Semarame/);
+host.querySelector('[data-city-filter]').value='';host.querySelector('[data-city-filter]').dispatchEvent(new Event('change'));assert.equal(host.querySelectorAll('.planner-area-group').length,5);
+host.querySelector('[data-open-city="makassar"]').click();assert.equal(host.querySelectorAll('.planner-pin').length,5);
+assert.match(host.querySelector('[data-title]').textContent,/Makasabar/);
+host.querySelector('[data-open-district="makassar-forest"]').click();assert.match(host.querySelector('[data-title]').textContent,/Hutan/);
+host.querySelector('[data-open-site="makassar"]').click();assert.match(host.querySelector('[data-detail]').textContent,/belum/);
+assert.equal(host.querySelector('svg').getAttribute('viewBox'),'0 0 1000 1000');
+host.querySelector('[data-scope="atlas"]').click();host.querySelector('[data-open-city="jakarta"]').click();host.querySelector('[data-open-site="jakarta"]').click();
+assert.equal(host.querySelectorAll('g[role=button]').length,87); // 48 homes +24 plots+stage+2 buildings+12 server-built facilities
+assert.equal(host.querySelectorAll('[aria-label="Masjid Kerukunan"]').length,1);
+assert.equal((sitePlanSvg({facilities:built}).match(/data-civic-facility=/g)||[]).length,12);
+assert.equal((sitePlanSvg({facilities:[]}).match(/data-civic-facility=/g)||[]).length,0);
 const livia=host.querySelector('[aria-label="Rumah livia"]');livia.dispatchEvent(new Event('click'));assert.ok(host.querySelector('[data-detail]').textContent.includes('C-03'));
 openCitizenProposals({apiUrl:'/api'});await new Promise(r=>setImmediate(r));const dialog=document.querySelector('dialog'),form=dialog.querySelector('form');
 for(const [key,value] of Object.entries({title:'Taman bermain',location:'Kampung Perintis',reason:'Ruang bermain anak'}))form.elements[key].value=value;

@@ -6,13 +6,15 @@ const win=new Window({url:'http://localhost/project/admin/?view=development'});
 const doc=win.document;doc.body.innerHTML='<span data-database-status></span><div id="host"></div>';
 const host=doc.getElementById('host');let mode='ok',pending,requests=0;
 const panel=mountAdminDevelopment(host,{apiUrl:'http://localhost/project/api',fetchImpl:async(url,options)=>{
-  requests++;assert.equal(options.cache,'no-store');assert.equal(new URL(url).searchParams.get('resource'),'admin_operations');
+  requests++;assert.equal(options.cache,'no-store');const resource=new URL(url).searchParams.get('resource');assert.ok(['admin_operations','world_state'].includes(resource));
   if(mode==='pending')return new Promise(resolve=>pending=resolve);
-  return {ok:mode==='ok',json:async()=>mode==='ok'?{database:true,modules:{world:true,homes:true,work:false}}:{error:'Sesi admin berakhir'}};
+  return {ok:mode==='ok',json:async()=>mode==='ok'?(resource==='world_state'?{world:{version:5},facilities:[{id:'masjid',city:'jakarta',status:'built'}]}:{database:true,modules:{world:true,homes:true,work:false}}):{error:'Sesi admin berakhir'}};
 }});
 await panel.ready;
 assert.equal(host.querySelectorAll('[data-homes] tr').length,48);
 assert.equal(host.querySelectorAll('[data-facilities] article').length,17);
+assert.match(host.querySelector('[data-facility-status="masjid"]').textContent,/Terbangun/);
+assert.match(host.querySelector('[data-facility-status="pasar"]').textContent,/belum dibangun/);
 assert.match(host.textContent,/1\.000 Koin Republik/);assert.match(host.textContent,/Diberikan sekali/);
 assert.match(host.querySelector('[data-status]').textContent,/dunia bersama, hunian\/Wisma/);
 assert.equal(doc.querySelector('[data-database-status]').textContent,'DATABASE TERHUBUNG');
@@ -23,4 +25,4 @@ mode='error';await panel.load();assert.match(host.textContent,/Sesi admin berakh
 mode='pending';const late=panel.load();panel.dispose();pending({ok:true,json:async()=>({database:true,modules:{}})});await late;assert.equal(host.childElementCount,0);
 const template=readFileSync('application/views/admin.php','utf8');const worldPage=readFileSync('application/views/admin_pages/world.php','utf8');const overviewPage=readFileSync('application/views/admin_pages/overview.php','utf8');assert.doesNotMatch(template,/DATABASE AKTIF|semesta_nyasar|Lihat perubahan tata wilayah langsung/);
 assert.match(worldPage,/bukan siteplan Jakartawa/);assert.match(overviewPage,/republikwkwkwk\.com/);
-await win.happyDOM.close();console.log(`PASS admin concept: 48 reservations vs real accounts, 17 planned services, truthful starter status, fresh server availability, filter/XSS, errors and disposed-request guard (${requests} requests).`);
+await win.happyDOM.close();console.log(`PASS admin concept: 48 reservations vs real accounts, 17 facility statuses from world server, truthful starter status, filter/XSS, errors and disposed-request guard (${requests} requests).`);

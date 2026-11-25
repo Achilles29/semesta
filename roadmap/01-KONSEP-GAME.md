@@ -10,6 +10,12 @@ Rencana terbaru dan pembagian tugas lokal/server: [Game hidup, hunian dan klaim]
 
 Game adalah simulasi kehidupan warga multiplayer dengan pembangunan kota bersama. Satu wilayah Jakartawa dibuat padat kegiatan sebelum memperbanyak kota. Pemain dapat maju sendirian; teman membuat kerja, pertunjukan dan kunjungan lebih seru. Tidak ada kewajiban menunggu pemain profesi tertentu online untuk meneruskan tugas dasar.
 
+**Navigasi wilayah admin (25 November 2026):** cakupan dunia yang dapat dilihat adalah lima tujuan kota pada tiga daratan, masing-masing dengan lima kawasan kota/desa/pedesaan/hutan/bukit. Tata Wilayah memfilter wilayah dan membaca denah dari sumber yang sama dengan jelajah serta status bangunan dari server. Jakartawa memiliki denah rinci kanonis: dua belas fasilitas umum berstatus terbangun melalui migrasi dunia resmi, lima tapak ekonomi belum dibangun. Empat kota lain dan kawasan alamnya dapat dilihat serta dijelajahi, tetapi lahan kotanya belum dibangun. Status ini keputusan dunia publik yang terpisah dari playback Day 3; kepemilikan rumah tetap memerlukan verifikasi.
+
+**Identitas pemain:** akun dengan profil lengkap masuk ke peta memakai `avatar_config` V15 yang tersimpan di database. Form pemilihan avatar hanya untuk profil belum lengkap atau ketika warga sengaja membuka menu profil/avatar di peta; login ulang tidak meminta memilih lagi.
+
+**Navigasi sentuh dan tugas awal (25 November 2026):** titik pada peta regional/denah rinci langsung membawa pemain ke jelajah. Denah rinci yang dibuka dari jelajah menyediakan jalan kembali ke posisi terakhir. Pintu Wisma Warga diberi tanda pada denah, minimap dan dunia 3D saat warga membawa paket; petunjuk arah/jarak tetap mengikuti status tugas akun. Nama tokoh otomatis seperti Pasca dan Bu Rani tampil pada jarak baca yang lebih jauh tanpa tulisan “NPC”. Pada layar HP, label denah diringkas menjadi nomor yang merujuk ke daftar tujuan agar tidak menutup peta.
+
 ## Sesi pertama yang dituju
 
 1. Warga mendaftar melalui email atau Google, memilih nama, gender avatar dan profesi. Saran penampilan langsung menyesuaikan dan dapat diedit. Kartu warga memberi identitas permainan.

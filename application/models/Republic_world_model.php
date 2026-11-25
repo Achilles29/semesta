@@ -30,7 +30,10 @@ class Republic_world_model extends CI_Model
     private function snapshot($citizenId = NULL, $withHistory = FALSE)
     {
         $row = $this->query("SELECT * FROM world_state WHERE id='republic'")->row_array();
-        $result = array('world'=>array('id'=>$row['id'], 'version'=>(int)$row['version'], 'phase'=>$row['phase'], 'publishedAt'=>republic_world_iso($row['published_at'])), 'projects'=>array());
+        $result = array('world'=>array('id'=>$row['id'], 'version'=>(int)$row['version'], 'phase'=>$row['phase'], 'publishedAt'=>republic_world_iso($row['published_at'])), 'projects'=>array(), 'facilities'=>array());
+        if ($this->db->table_exists('world_facilities')) foreach ($this->query('SELECT id,city,status FROM world_facilities ORDER BY id')->result_array() as $facility) {
+            $result['facilities'][] = array('id'=>$facility['id'], 'city'=>$facility['city'], 'status'=>$facility['status']);
+        }
         foreach ($this->query('SELECT * FROM world_projects ORDER BY id')->result_array() as $project) {
             $result['projects'][] = array('id'=>$project['id'], 'name'=>$project['name'], 'plotId'=>$project['plot_id'], 'city'=>$project['city'],
                 'position'=>array('x'=>(float)$project['position_x'], 'z'=>(float)$project['position_z']),

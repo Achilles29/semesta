@@ -4,7 +4,7 @@ import {terrainHeight} from './republic-world-layout.js';
 // Stable public addresses, not account ownership. Never match an account by name.
 export const STORY_HOMES=Object.freeze(registry.homes.map(h=>Object.freeze({...h})));
 export const STORY_NEIGHBORHOOD=Object.freeze({name:'Kampung Perintis',minX:124,maxX:241,minZ:-94,maxZ:28,entry:{x:125,z:10}});
-export const PUBLIC_SITEPLAN_BOUNDS=Object.freeze({minX:-110,maxX:247,minZ:-115,maxZ:100});
+export const PUBLIC_SITEPLAN_BOUNDS=Object.freeze({minX:-132,maxX:255,minZ:-115,maxZ:410});
 export const STORY_ROADS=Object.freeze([
   {from:[122,10],to:[123,10],width:5},
   {from:[125,-81],to:[125,24],width:4},
