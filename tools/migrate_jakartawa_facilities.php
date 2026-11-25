@@ -10,7 +10,11 @@ mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 try {
     $conn = new mysqli($cfg['hostname'], $cfg['username'], $cfg['password'], $cfg['database'], $cfg['port'] ?? 3306);
     $conn->set_charset('utf8mb4');
-    $conn->query("CREATE TABLE IF NOT EXISTS world_facilities (id VARCHAR(64) NOT NULL PRIMARY KEY, city VARCHAR(24) NOT NULL, status VARCHAR(16) NOT NULL, published_at DATETIME(6) NOT NULL, KEY idx_world_facility_city (city,status)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    // CREATE TABLE IF NOT EXISTS still requires CREATE privilege on MySQL. The
+    // server app user can seed a table prepared separately by the DB admin.
+    if (!$conn->query("SHOW TABLES LIKE 'world_facilities'")->num_rows) {
+        $conn->query("CREATE TABLE world_facilities (id VARCHAR(64) NOT NULL PRIMARY KEY, city VARCHAR(24) NOT NULL, status VARCHAR(16) NOT NULL, published_at DATETIME(6) NOT NULL, KEY idx_world_facility_city (city,status)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    }
     $conn->begin_transaction();
     $world = $conn->query("SELECT phase,version FROM world_state WHERE id='republic' FOR UPDATE")->fetch_assoc();
     if (!$world) throw new RuntimeException('World state is missing.');
