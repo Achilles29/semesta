@@ -1,4 +1,5 @@
 import {createGandakanSet} from './production-day4-gandakan-set.js';
+import {createFloodSet} from './production-day4-flood-set.js';
 import {developmentGroundHeight} from './civic-development-layout.js';
 import {createWarungSet} from './production-day4-warung.js';
 import {createGangSet} from './production-day4-gang.js';
@@ -29,10 +30,10 @@ import {preloadRepublicBuildingLogo} from './republic-building-identity.js';
 export async function createProductionStage(input){
   const illustrated=['gang','warung','gandakan'].includes(input.set);
   if(illustrated)await loadGangFont();
-  if(['construction','development'].includes(input.set))await preloadRepublicBuildingLogo();
+  if(['construction','development','flood'].includes(input.set))await preloadRepublicBuildingLogo();
   let compiled=compileScenario(input);const scene=new THREE.Scene();
   scene.background=new THREE.Color(input.set==='studio'?'#293d48':illustrated?'#69c9ed':'#80c9ed');
-  scene.fog=['construction','development'].includes(input.set)?null:new THREE.Fog(scene.background,24,65);
+  scene.fog=['construction','development','flood'].includes(input.set)?null:new THREE.Fog(scene.background,24,65);
   scene.add(new THREE.HemisphereLight('#fff6df','#334b37',1.35));
   const sun=new THREE.DirectionalLight('#fff1d7',2.5);sun.position.set(-5,9,6);sun.castShadow=true;
   const shadowSize=illustrated?512:input.set==='market'?1024:2048;sun.shadow.mapSize.set(shadowSize,shadowSize);Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:.5,far:35});sun.shadow.bias=-.0003;sun.shadow.normalBias=.03;scene.add(sun);
@@ -46,8 +47,9 @@ export async function createProductionStage(input){
     const geometry=new THREE.BoxGeometry(...size),material=new THREE.MeshStandardMaterial({color,roughness:.78});
     geometries.add(geometry);materials.add(material);const mesh=new THREE.Mesh(geometry,material);mesh.position.fromArray(position);mesh.castShadow=mesh.receiveShadow=true;owned.add(mesh);return mesh;
   };
-  let market,gang,warung,gandakan;
-  if(input.set==='gandakan')gandakan=createGandakanSet({owned,geometries,materials,textures});
+  let market,gang,warung,gandakan,flood;
+  if(input.set==='flood')flood=createFloodSet({owned,geometries,materials,textures});
+  else if(input.set==='gandakan')gandakan=createGandakanSet({owned,geometries,materials,textures});
   else if(input.set==='market')market=createMarketSet({owned,geometries,materials,textures,box});
   else if(input.set==='warung')warung=createWarungSet({owned,geometries,materials,textures});
   else if(input.set==='gang')gang=createGangSet({owned,geometries,materials,textures});
@@ -64,7 +66,7 @@ export async function createProductionStage(input){
   if(input.set==='studio'){
     box('#344e58',[0,4,-6],[30,8,.3]);
     for(const x of [-6,6])box('#d6b576',[x,2.3,-5.8],[.12,4.6,.1]);
-  }else if(!['republic','construction','development','market','gang','warung','gandakan'].includes(input.set)){
+  }else if(!['republic','construction','development','market','gang','warung','gandakan','flood'].includes(input.set)){
     box('#e3d5bb',[0,1.6,-6],[13,3.2,.3]);
     box('#896952',[0,3.3,-6],[13.5,.18,1]);
     for(const x of [-5,-2.5,2.5,5]){
@@ -99,7 +101,7 @@ export async function createProductionStage(input){
       ? {...base.appearance,hairStyle:'bun',hairColor:'dark'} : base.appearance;
     return {...base,appearance,presetId:c.preset};
   });
-  const dispose=()=>{development?.dispose?.();capital?.dispose?.();construction?.dispose?.();actors.forEach(disposeAvatar);geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());sun.shadow.dispose();scene.clear();};
+  const dispose=()=>{flood?.dispose?.();development?.dispose?.();capital?.dispose?.();construction?.dispose?.();actors.forEach(disposeAvatar);geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());sun.shadow.dispose();scene.clear();};
   try{
     await Promise.all([...new Set(configs.map(c=>c.profileId))].map(loadAvatarProfile));
     input.cast.forEach((c,i)=>{
@@ -122,7 +124,7 @@ export async function createProductionStage(input){
       actor.figure.visible=p.visible!==false;
       actor.mixer.stopAllAction();
       // The V15 Sit clip already plants the feet, bends the elbows and lowers the pelvis.
-      const nativeSeat=input.set==='gandakan'&&Boolean(actor.actions.Sit);
+      const nativeSeat=['gandakan','flood'].includes(input.set)&&Boolean(actor.actions.Sit);
       const mixerName=cue=>{
         if(nativeSeat&&cue.action==='Operate')return 'Sit';
         if(cue.action==='Carry'&&cue.distance>.001)return 'Walk';
@@ -149,7 +151,7 @@ export async function createProductionStage(input){
       // Audio amplitude drives jaw openness, not claimed phoneme-level lip sync.
       actor.figure.userData.expressionController?.update({time:time+input.cast.indexOf(c)*1.13,expression:acting.laugh?'happy':p.expression||(['Wave','Dance'].includes(p.action)?'happy':'neutral'),intensity:(acting.laugh?.85:.4)*acting.fade,viseme:mouth>.02?'AA':'rest',speech:mouth*.9,gaze:acting.gaze,channels:{browUpL:acting.accent*.10,browUpR:acting.accent*.10}});
     }
-    if(sample){gandakan?.pose(sample,actors);market?.pose(sample,actors);gang?.pose(sample,actors);warung?.pose(sample,actors);}
+    if(sample){flood?.pose(sample,actors);gandakan?.pose(sample,actors);market?.pose(sample,actors);gang?.pose(sample,actors);warung?.pose(sample,actors);}
     extras?.pose(sample,time);construction?.pose(sample,time,actors);if(sample)development?.pose(sample,time);scene.updateMatrixWorld(true);
     const focus=sample?.actors[sample.shot.focus]?.position||[0,0];
     const mode=sample?.shot.camera||'wide';
@@ -173,7 +175,7 @@ export async function createProductionStage(input){
     }
     return sample;
   }
-  return {scene,camera,actors,extras,construction,capital,development,occluders:[...(development?.occluders||[]),...(construction?.occluders||[]),...(capital?.occluders||[])],get compiled(){return compiled;},setScenario(next){compiled=compileScenario(next);input=compiled.scenario;},pose,dispose};
+  return {scene,camera,actors,extras,construction,capital,development,flood,occluders:[...(flood?.occluders||[]),...(development?.occluders||[]),...(construction?.occluders||[]),...(capital?.occluders||[])],get compiled(){return compiled;},setScenario(next){compiled=compileScenario(next);input=compiled.scenario;},pose,dispose};
 }
 
 export function createProductionRenderer(canvas){
@@ -201,6 +203,11 @@ export function compositeFrame(ctx,source,stage,time,{guides=false,sample:posedS
   ctx.save();
   if(stage.compiled.scenario.set==='gandakan')drawGangFrame(ctx,sample,{gandakan:true});
   else drawSeriesFrame(ctx,stage.compiled.scenario,time,stage.compiled.duration);
+  if(stage.compiled.scenario.set==='flood'){
+    ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff4d9';ctx.font=`700 ${24*scale}px Arial`;
+    if(stage.compiled.scenario.notice)ctx.fillText('DRAF · REKAMAN SUARA BELUM LENGKAP',w/2,h*.095,w*.86);
+    ctx.fillText('republikwkwkwk.com',w/2,h*.89,w*.8);ctx.restore();
+  }
   drawDay3Panel(ctx,sample);
   const voices=activeSpeeches(sample,stage.compiled.scenario,{tail:.12}),voice=[...voices].sort((a,b)=>(a.volume??1)-(b.volume??1)).at(-1),clip=voice?.clip,speechTime=voice?.local??-1;
   if(sample.shot.overlay||sample.shot.card){
@@ -215,9 +222,9 @@ export function compositeFrame(ctx,source,stage,time,{guides=false,sample:posedS
   let dialogue;
   if(clip||sample.shot.caption&&!sample.shot.speech&&!sample.shot.speeches?.length){
     const speakingCast=stage.compiled.scenario.cast.find(c=>c.id===voice?.castId);
-    const draft=stage.compiled.scenario.episode==='day3'&&!clip&&sample.shot.plannedVoice;
+    const draft=!clip&&sample.shot.plannedVoice;
     const draftCast=draft&&stage.compiled.scenario.cast.find(c=>c.id===draft.speaker);
-    dialogue=drawDialogue(ctx,{clip,caption:clip?displaySpeechText(clip.text):draft?day3DraftCaption(sample):sample.shot.caption,speaker:speakingCast?castIdentity(speakingCast,stage.compiled.scenario).name:clip?(DAY1_SPEAKERS[clip.speaker]||'Narator'):draft?(draftCast?.name||'Narator'):undefined,speechTime});
+    dialogue=drawDialogue(ctx,{clip,caption:clip?displaySpeechText(clip.text):draft&&stage.compiled.scenario.episode==='day3'?day3DraftCaption(sample):sample.shot.caption,speaker:speakingCast?castIdentity(speakingCast,stage.compiled.scenario).name:clip?(DAY1_SPEAKERS[clip.speaker]||'Narator'):draft?(draftCast?.name||'Narator'):undefined,speechTime});
   }
   if(stage.compiled.scenario.set!=='market'||!['sketch','return','reveal'].includes(sample.shot.id))drawCharacterLabels(ctx,stage,{subtitleTop:dialogue?.top});
   if(sample.shot.survey)drawSurvey(ctx,sample.shot.survey,{time:sample.elapsed});

@@ -1,5 +1,7 @@
 # Day 4 · Saya Gandakan. Pakai Uang Pribadi.
 
+**Arsip R5.** Sejak 4 Desember, default lokal beralih ke [Day 4 R6 — Kota Megah, Warga Nyeker](004-day-4-kota-megah-warga-nyeker.md). R6 masih menunggu rekaman suara dan penerimaan master; draf suntingan R5 tetap dipertahankan.
+
 Edisi R5 untuk Studio, 63,93 detik, 18 shot, master vertikal. Di Pasar Warga Jakartawa, Bu Ida membuat Presiden mengulangi janjinya di depan saksi. Pasca baru sadar berapa uang pribadinya yang dipertaruhkan saat arisan Sari cair.
 
 | Waktu | Gambar dan aksi | Suara dan tempo |

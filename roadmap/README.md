@@ -1,5 +1,7 @@
 # Roadmap Republik Wkwkwk
 
+**4 Desember 2026 — Day 4 R6 lokal:** default Produksi beralih ke “Kota Sudah Megah, Kok Warganya Nyeker?”. [Breakdown](../docs/script/004-day-4-kota-megah-warga-nyeker.md). Visual, kamera, genangan, pengangkatan papan dan musik dikerjakan; 17 rekaman baru tertahan HTTP 402 HeyGen. Ini draf produksi, bukan master tayang atau perubahan dunia publik. Status rinci: K-04-R6 pada checklist/handover.
+
 **Lapak warga, 1 Desember 2026.** Pemain dapat menjual sawi dan papan lukis kepada warga lain di Pasar Warga Jakartawa. Masuk melalui **Ekonomi warga → Lapak warga** atau datangi loket pasar. [Harga dan cara berdagang](08-EKONOMI-DAN-STARTER-PACK.md)
 
 **Jelajah, 1 Desember 2026.** Kompas mengikuti kamera. Pembelian unit JR mengubah alamat pulang dan membuka daftar kunci. Di **Ekonomi warga → Kendaraan**, warga bisa menemukan bengkel, membeli sepeda listrik dan menaikinya. [Aturan hunian](06-GAME-HIDUP-DAN-HUNIAN.md) · [Layanan ekonomi](08-EKONOMI-DAN-STARTER-PACK.md)

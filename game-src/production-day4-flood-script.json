@@ -1,0 +1,25 @@
+{
+  "revision": "day4-r6-flood",
+  "title": "Kota Sudah Megah, Kok Warganya Nyeker?",
+  "pronunciation": "Republik Wekawekaweka; republikwkwkwk.com ditampilkan, tidak menambah ujaran alamat.",
+  "audioStatus": "HeyGen HTTP 402 insufficient_credit; menunggu keputusan penyedia suara. Jangan menggunakan potongan ujaran lama untuk mengganti dialog ini.",
+  "lines": [
+    {"id":"intro","speaker":"narrator","text":"Hari keempat Republik Wekawekaweka. Rumahnya sudah jadi. Hujan pertama, sandalnya jalan sendiri!"},
+    {"id":"sandal","speaker":"demian","text":"Lho! Saya yang dapat rumah, sandal saya yang pindah!"},
+    {"id":"report","speaker":"pasca","text":"Saya dapat laporan, pembangunan kita lancar!"},
+    {"id":"wet","speaker":"demian","text":"Airnya juga lancar, Pak. Masuk rumah."},
+    {"id":"deny","speaker":"pasca","text":"Itu cuma di sebelah sana."},
+    {"id":"pump","speaker":"demian","text":"Ya karena dipindahin ke sini!"},
+    {"id":"found","speaker":"xel","text":"Pak, ketemu. Salurannya ketutup fondasi papan ini."},
+    {"id":"award","speaker":"pasca","text":"Itu papan penghargaan dari warga."},
+    {"id":"thanks","speaker":"demian","text":"Airnya nggak bisa lewat, Pak. Harus bilang terima kasih dulu?"},
+    {"id":"careful","speaker":"pasca","text":"Pelan-pelan! Foto saya jangan sampai lecet."},
+    {"id":"choice","speaker":"ardhy","text":"Yang diselamatkan fotonya atau rumah warga, Pak?"},
+    {"id":"order","speaker":"pasca","text":"Ya rumah warga! Makanya segera kerjakan!"},
+    {"id":"credit","speaker":"pasca","text":"Berkat arahan saya, masalah selesai!"},
+    {"id":"correction","speaker":"demian","text":"Betul, Pak. Setelah papan Bapak dipindah."},
+    {"id":"cut","speaker":"pasca","text":"Bagian itu nggak usah masuk."},
+    {"id":"live","speaker":"sheaza","text":"Ini live, Pak."},
+    {"id":"question","speaker":"narrator","text":"Kalau kamu jadi warga, fasilitas apa yang wajib dibereskan sebelum kota ini tambah besar?"}
+  ]
+}

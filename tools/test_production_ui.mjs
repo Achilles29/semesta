@@ -81,7 +81,8 @@ await mapPlayer.open();assert.equal(mapPlayer.isOpen,true);assert.equal(mapHost.
 mapHost.querySelector('[data-command="fullscreen"]').click();await flush();assert.ok(mapHost.querySelector('dialog').classList.contains('production-map-player--expanded'));document.dispatchEvent(new win.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await flush();assert.equal(mapPlayer.isOpen,true,'Escape leaves expanded view without closing the map player');assert.equal(mapHost.querySelector('.ps-expanded'),null);
 mapHost.querySelector('[data-command="play"]').click();await flush();assert.match(mapHost.querySelector('[data-command="play"]').textContent,/Jeda/,'Map player works without admin-view ancestor');assert.equal(localStorage.getItem('semesta.production.workspace.v1'),beforeMap,'Map player must never overwrite admin draft');mapHost.querySelector('[data-close-production]').click();assert.equal(mapPlayer.isOpen,false);assert.equal(mapHost.querySelector('dialog'),null);assert.equal(frame,null);
 localStorage.clear();studio=mountProductionStudio(host,{...dependencies,mixAudio:async()=>null});await flush();assert.equal(host.querySelectorAll('[data-shot]').length,latestShotCount,'Fresh visit defaults to latest Day 4');
-assert.match(q('[data-audio-readiness]').textContent,/11 cue suara terpasang.*Edisi ringkas/);
+const latestMissing=scenarioForEpisode('day4').shots.filter(s=>s.plannedSpeech).length;
+assert.match(q('[data-audio-readiness]').textContent,latestMissing?new RegExp(latestMissing+' rekaman ujaran belum tersedia'):/17 cue suara terpasang/);
 click('[data-command="day3-full"]');await flush();
 assert.equal(host.querySelectorAll('[data-cast]').length,scenarioForEpisode('day3').cast.length,'All Day 3 speakers are available in the editor');
 assert.equal(q('[data-command="add-cast"]').disabled,false,'The studio supports the 49-character scene and additional actors up to 64');

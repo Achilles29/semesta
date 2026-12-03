@@ -1,0 +1,40 @@
+{
+  "request": {
+    "voiceId": "bb23d4e8919d4e20b55ea5b70159749c",
+    "language": "id",
+    "text": "Hari keempat Republik Wekawekaweka. Rumahnya sudah jadi. Hujan pertama, sandalnya jalan sendiri!\n\nKalau kamu jadi warga, fasilitas apa yang wajib dibereskan sebelum kota ini tambah besar?",
+    "withTimestamps": true
+  },
+  "response": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"error\": true, \"message\": \"Not enough monthly free speech allowance remains for this request. Call get_account_info to show the user their plan and what's left this month.\", \"status_code\": 402, \"retryable\": false, \"error_code\": \"insufficient_credit\", \"doc_url\": \"https://developers.heygen.com/docs/error-codes#insufficient-credit\", \"next_steps\": \"Explain the allowance and any stated renewal. Call get_account_info to show the user their plan and what's left; do not paste a plans link or send them to a plans page. Do not automatically retry or invent a reset time.\"}"
+      }
+    ],
+    "structuredContent": {
+      "error": true,
+      "message": "Not enough monthly free speech allowance remains for this request. Call get_account_info to show the user their plan and what's left this month.",
+      "status_code": 402,
+      "retryable": false,
+      "error_code": "INVALID_ARGUMENT",
+      "doc_url": "https://developers.heygen.com/docs/error-codes#insufficient-credit",
+      "next_steps": "Explain the allowance and any stated renewal. Call get_account_info to show the user their plan and what's left; do not paste a plans link or send them to a plans page. Do not automatically retry or invent a reset time."
+    },
+    "isError": true
+  },
+  "date": "2026-12-04",
+  "status": "blocked_insufficient_credit",
+  "retryPerformed": false,
+  "account": {
+    "plan": "free",
+    "speechBalance": "not_returned",
+    "generalAllowanceReset": "2026-12-31T23:59:59Z"
+  },
+  "workflow": {
+    "name": "HeyGen narrator",
+    "source": "heygen.find_skill",
+    "instruction": "After a generation error or timeout, ask the user before another generation.",
+    "note": "Provider fallback awaits user's answer. General monthly allowance reset is not a verified speech reset."
+  }
+}

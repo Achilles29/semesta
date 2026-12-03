@@ -1,5 +1,19 @@
 # Handover lokal ke server
 
+## Day 4 R6 · Kota Sudah Megah, Kok Warganya Nyeker? · 4 Desember 2026
+
+Baseline lokal sebelum pekerjaan: `eacf276`. Lingkup paket `K-04-R6 / lokal`: skenario dan set banjir dangkal di Kampung Perintis, 27 shot / 89,60 detik estimasi, 8 pemeran, 17 ujaran, subtitle, kamera, label, musik/Foley, default/label Produksi, dokumentasi. [Breakdown aktif](../docs/script/004-day-4-kota-megah-warga-nyeker.md). Modul `production-day4-r5-archive.js` menjaga pengujian arsip R5; default pristine dimigrasikan oleh mekanisme signature yang sudah ada; draf suntingan tidak ditimpa.
+
+**Batas wajib dipahami:** belum master siap tayang. Percobaan narator Gufron ditolak HeyGen HTTP 402 insufficient_credit. 0/17 rekaman baru tersedia; teks draf bukan pengganti voice-over. Pengguna sudah ditanya untuk mempertahankan HeyGen setelah menambah kredit atau menyetujui penyedia lain; jawaban belum diterima saat catatan dibuat. [Status audio dan instruksi skill](../docs/script/day4-flood-audio-status.json). Tidak mengulang sintesis atau mengganti suara tanpa keputusan itu. Angka reset allowance akun tidak dianggap tanggal reset suara yang terverifikasi.
+
+Perbaikan server yang dipertahankan: pemisahan episode/admin dari bundle publik; pengaman aset; draft migration; profil suara/rig lama; pipeline MP4/AAC; roadmap ekonomi/rumah/konstruksi. Area tanah yang diratakan hanya node set produksi R6 untuk mencegah kaki/saluran terkubur oleh interpolasi terrain kasar. Rumah memakai registry/alamat Day 3; tidak ada perubahan koordinat/alamat dunia publik. Migrasi database dijalankan: **0**. Tidak commit/push atau rilis server.
+
+Verifikasi lokal: build Vite 8.3.5 dan pemeriksaan auto-build lulus dengan dependensi lockfile asli; package.json/lockfile tidak berubah. Uji R6 pada GLB asli (seek maju/mundur, kamera tiga rasio, air dan fondasi), arsip R5/warung (normalisasi newline SRT lintas OS), editor DOM, kontrak Studio, Day 1/2/3 dan batas entry lulus (61 modul publik, 108 admin). Enam frame dirender melalui Blender; terrain diperbaiki agar kaki/saluran tidak tertutup, mesh kulit betis/telapak diaktifkan saat sepatu Demian dilepas, sudut Pasca pada penutup dikoreksi. [Contact sheet](../docs/script/day4-flood-visual-review.jpg). Mix offline 89,60 detik memuat 53 track musik/Foley dan 0 voice cue; peak tidak memerlukan gain reduction. Review dengar penuh, playback GPU dan MP4 lengkap belum dilakukan.
+
+Uji HTTP lokal setelah build juga lulus: 35 berkas privat (termasuk modul/script/audio manifest R6) memerlukan sesi admin; 19 berkas publik/shared tetap terbuka; byte yang disajikan, MIME, Range, HEAD, logout dan batas traversal cocok. Ini bukan pemeriksaan deployment domain server.
+
+Berikutnya: `K-04-R6-voice / lokal + pemilik` selesai jika 17 ujaran benar-benar tersedia, didengar, cocok teks/karakter dan durasinya masuk timeline; `K-04-R6-master / lokal + pemilik` selesai setelah audio/gambar MP4 penuh dinilai di HP; `K-04-R6-release / server` selesai setelah paket yang disetujui dimuat pada admin tanpa membuka episode ke publik. Jangan menghidupkan lagi cerita R5 sebagai default karena audio R6 masih tertunda, dan jangan mencentang voice/master hanya karena visual dapat diputar.
+
 ## Day 4 R5 · Edisi ringkas
 
 Baseline `e8e7fb2`. Paket `K-04-R5 / server` mencakup editor dan set episode, cut 18 shot, katalog suara serta subtitle, pose duduk dan rambut Bu Ida. Durasi timeline turun dari 173,91 ke 63,93 detik. Migrasi database yang dijalankan 0. Lokasi cerita tetap Pasar Warga dan teras Sari di Jakartawa. [Lembar R5 dan sumber take](../docs/script/004-day-4-saya-gandakan-ringkas.md)

@@ -1,5 +1,17 @@
 # Tahapan dan checklist
 
+## Day 4 R6 · Kota megah, warga nyeker, 4 Desember 2026
+
+- [x] `K-04-R6-script / lokal` Konsep yang disetujui menjadi 27 shot / 89,60 detik estimasi sebelum suara, 17 ujaran, 8 pemeran. [Breakdown](../docs/script/004-day-4-kota-megah-warga-nyeker.md) dan sumber JSON tersimpan.
+- [x] `K-04-R6-scene / lokal` Set Kampung Perintis memakai rumah/fasilitas Day 3; air dangkal, sandal, pompa, papan penghalang saluran, excavator/sling dan ponsel live. Seek deterministik, framing tiga rasio dan penurunan air diuji. Draf suntingan server tetap terjaga.
+- [x] `K-04-R6-music / lokal` Musik latar, Foley hujan/air/mesin dan 13,70 detik Oke Gas kontinu mengikuti timeline preview/export. Uji routing lulus, bukan bukti dengar mix penuh.
+- [x] `K-04-R6-build / lokal` Build Vite 8.3.5, konsistensi auto-build, batas entry dan regresi Day 1/2/3, Studio/editor serta arsip Day 4 lulus. Enam frame offline diperiksa; [contact sheet](../docs/script/day4-flood-visual-review.jpg). Tidak menggantikan QA MP4/HP.
+- [ ] `K-04-R6-voice / lokal + pemilik` 17 suara baru. HeyGen HTTP 402 insufficient_credit pada narator; belum retry/fallback. Tunggu jawaban pilihan audio, lalu verifikasi identitas suara/gender, pelafalan Wekawekaweka, intonasi dan ukuran jeda. Simpan take asli/provenance dan ukur ulang timeline.
+- [ ] `K-04-R6-master / lokal + pemilik` Setelah suara terpasang: dengar seluruh mix, tonton ekspor MP4 penuh, cek gestur/gerak kamera/teks di HP tujuan. Dilarang menyebut draf tanpa ujaran sebagai master selesai.
+- [ ] `K-04-R6-release / server` Sesudah handover disetujui: pull paket, pastikan default baru tampil pada admin; draf suntingan lama tetap bisa dibuka; aset/audio privat tetap memerlukan admin. Tidak menerbitkan fase dunia otomatis.
+
+R5 dan varian lama di bawah adalah catatan historis; penerimaan editorial terbaru beralih ke R6.
+
 ## Day 4 · Saya Gandakan, 2 Desember 2026
 
 - [x] `K-04-R5 / server` Versi ringkas 18 shot dengan 11 klip suara, pose duduk V15, sanggul Bu Ida, chat dan nota. Build, pemuatan di Chrome, regresi rig dan dekode penuh hasil ekspor MP4 720p lulus. [Lembar R5](../docs/script/004-day-4-saya-gandakan-ringkas.md)

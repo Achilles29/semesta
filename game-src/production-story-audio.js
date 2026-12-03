@@ -5,7 +5,7 @@ import {compileScenario} from './production-scenario.js';
 import {speechCues} from './production-speech-cues.js';
 
 const cache=new Map();
-export const hasStoryAudio=scenario=>scenario.shots.some(s=>speechCues(s).length||s.sound||s.protest||(['development','gang','warung'].includes(scenario.set)&&s.musicBedVolume>0));
+export const hasStoryAudio=scenario=>scenario.shots.some(s=>speechCues(s).length||s.sound||s.protest||(['development','gang','warung','flood'].includes(scenario.set)&&s.musicBedVolume>0));
 function assetUrl(file,directory='day-1'){
   const avatarBase=new URL(globalThis.window?.SEMESTA_AVATAR_V15_BASE||'../public/models/characters/v15/',globalThis.location?.href||'http://localhost/project/admin/');
   return new URL('../../../audio/produksi/'+directory+'/'+file,avatarBase).href;
@@ -18,7 +18,7 @@ export async function loadStoryAudio(scenario,context,{rhythm=true,voices=true,f
   const compiled=compileScenario(scenario),cues=compiled.shots.flatMap(shot=>speechCues(shot).map(cue=>({...cue,start:shot.start+(cue.offset??.3)})));
   const keys=voices?[...new Set(cues.map(c=>c.key))]:[];
   const useMusic=rhythm&&compiled.shots.some(s=>s.sound);
-  const useBed=rhythm&&['republic','construction','development','market','gang','warung','gandakan'].includes(scenario.set)&&(cues.length>0||['development','gang','warung'].includes(scenario.set))&&(useMusic||compiled.shots.some(s=>s.musicBedVolume!==undefined));
+  const useBed=rhythm&&['republic','construction','development','market','gang','warung','gandakan','flood'].includes(scenario.set)&&(cues.length>0||['development','gang','warung','flood'].includes(scenario.set))&&(useMusic||compiled.shots.some(s=>s.musicBedVolume!==undefined));
   if(useMusic)keys.push('okeGas');
   if(useBed)keys.push('background');
   await Promise.all(keys.map(async key=>{
@@ -60,7 +60,7 @@ export async function loadStoryAudio(scenario,context,{rhythm=true,voices=true,f
   }
   const speech=voices?cues.map(c=>({start:c.start,end:c.start+clips[c.key].duration})):[];
   for(const track of [...tracks.filter(t=>t.kind),...musicTracks])track.volumePoints=duckMusic(track,speech);
-  if(rhythm&&['construction','development','market','gang','warung','gandakan'].includes(scenario.set))tracks.push(...constructionSounds(compiled,context));
+  if(rhythm&&['construction','development','market','gang','warung','gandakan','flood'].includes(scenario.set))tracks.push(...constructionSounds(compiled,context));
   return [...tracks,...musicTracks];
 }
 
@@ -103,6 +103,9 @@ function constructionSounds(compiled,context){
       if(kind==='scissors')value=(noise-smooth)*.5*Math.exp(-t*45);
       if(kind==='shuffle')value=smooth*.38*(.45+.55*Math.sin(t*2*Math.PI*2.1)**2)*Math.sin(Math.PI*t/duration)**2;
       if(kind==='engine')value=(smooth*.12+Math.sin(t*2*Math.PI*64)*.05+Math.sin(t*2*Math.PI*96)*.025)*Math.min(1,t*12,(duration-t)*12);
+      if(kind==='rain')value=(smooth*.13+(noise-smooth)*.023)*(.83+.17*Math.sin(t*2.3))*Math.min(1,t*4,(duration-t)*4);
+      if(kind==='water')value=(smooth*.30+.025*Math.sin(t*2*Math.PI*(210+34*Math.sin(t*8))))*Math.min(1,t*5,(duration-t)*5);
+      if(kind==='splash')value=(smooth*.5+(noise-smooth)*.08)*Math.exp(-t*7)*Math.min(1,t*35);
       if(kind==='applause'){
         // Three irregular hands: short broadband bursts, no vocal simulation.
         for(const [period,phase] of [[.31,.03],[.39,.17],[.46,.22]]){const local=(t+phase)%period;value+=noise*.17*Math.exp(-local*75);}
@@ -113,7 +116,15 @@ function constructionSounds(compiled,context){
     buffers.set(key,buffer);return buffer;
   };
   const add=(kind,offset,duration,volume)=>tracks.push({buffer:sound(kind,duration),offset,duration,volume,kind:'foley',foley:kind,fade:.01});
+  if(compiled.scenario.set==='flood')add('rain',0,compiled.shots.find(s=>s.id==='order').end,.22);
   for(const shot of compiled.shots){
+    if(compiled.scenario.set==='flood'){
+      if(shot.flood.pump){add('engine',shot.start,shot.duration,.30);add('water',shot.start,shot.duration,.40);}
+      if(['rig','lift'].includes(shot.id))add('engine',shot.start,shot.duration,.55);
+      if(shot.id==='drain')add('water',shot.start,shot.duration,.85);
+      if(shot.id==='drift')for(const t of [.3,.9,1.5])add('splash',shot.start+t,.45,.42);
+      if(shot.id==='lift')add('metal',shot.start+.3,.7,.48);
+    }
     if(compiled.scenario.set==='market'&&shot.id==='click')add('shutter',shot.start+.45,.24,.87);
     if(compiled.scenario.set==='gandakan'){
       const beat=shot.id.replace(/^r[45]-/,'');

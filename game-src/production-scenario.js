@@ -30,7 +30,7 @@ export function validateScenario(input) {
   if(!text(s.title,100)||!s.title.trim())fail('Judul wajib diisi (maksimal 100 karakter).');
   if(s.notice!==undefined&&!text(s.notice,80))fail('Label produksi maksimal 80 karakter.');
   if(s.template!==undefined&&s.template!=='republic-series')fail('Template tidak dikenal.');
-  if(!['episode','rehearsal'].includes(s.kind)||!['courtyard','studio','republic','construction','development','market','gang','warung','gandakan'].includes(s.set))fail('Jenis produksi atau set tidak dikenal.');
+  if(!['episode','rehearsal'].includes(s.kind)||!['courtyard','studio','republic','construction','development','market','gang','warung','gandakan','flood'].includes(s.set))fail('Jenis produksi atau set tidak dikenal.');
   if(!Array.isArray(s.props)||s.props.length>4||s.props.some(p=>!Object.hasOwn(PROPS,p)))fail('Properti tidak dikenal.');
   if(!Array.isArray(s.cast)||s.cast.length<1||s.cast.length>64)fail('Gunakan 1–64 pemeran.');
   const ids=new Set();
@@ -81,6 +81,11 @@ export function validateScenario(input) {
       }
     }
     if(shot.day3Panel!==undefined&&!DAY3_PANELS.includes(shot.day3Panel))fail('Panel Day 3 tidak dikenal.');
+    if(shot.flood!==undefined){
+      const f=shot.flood,progress=v=>finite(v,0,1)||(Array.isArray(v)&&v.length===2&&v.every(n=>finite(n,0,1)));
+      if(s.set!=='flood'||!f||!progress(f.water)||!progress(f.lift)||!['floating','hand'].includes(f.sandal)||typeof f.pump!=='boolean'||typeof f.work!=='boolean')fail('Status adegan genangan tidak valid.');
+    }
+    if(s.set==='flood'&&!shot.flood)fail('Adegan genangan memerlukan status air dan fondasi.');
     if(shot.development!==undefined){
       const d=shot.development,progress=v=>finite(v,0,1)||(Array.isArray(v)&&v.length===2&&v.every(n=>finite(n,0,1)));
       if(s.set!=='development'||!d||!progress(d.homes)||!d.facilities||Array.isArray(d.facilities)||typeof d.facilities!=='object'||Object.entries(d.facilities).some(([id,v])=>!CIVIC_FACILITIES.some(f=>f.id===id)||!progress(v)))fail('Tahap fasilitas Day 3 tidak valid.');

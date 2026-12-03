@@ -46,6 +46,7 @@ try{
   const day3=JSON.parse(await readFile(resolve(root,'game-src/production-day3-audio.json'),'utf8'));
   privatePaths.push('game-src/production-day3.js','game-src/production-day3-audio.json','public/audio/produksi/day-3/'+day3['day3r2-i00'].file,'assets/game/audio/produksi/day-3/'+day3['day3r2-i00'].file);
   privatePaths.push('game-src/production-day3-r3.js');
+  privatePaths.push('game-src/production-day4-flood.js','game-src/production-day4-flood-set.js','game-src/production-day4-flood-script.json','game-src/production-day4-flood-audio.json');
   for(const key of ['day3r3-i00','day3r3-d24'])privatePaths.push('public/audio/produksi/day-3/'+day3[key].file,'assets/game/audio/produksi/day-3/'+day3[key].file);
   for(const path of privatePaths){
     const denied=await request(path,{headers:{Cookie:guestCookie}});assert.equal(denied.status,403,'Non-admin: '+path);assert.match(denied.headers.get('cache-control'),/no-store/);await denied.arrayBuffer();

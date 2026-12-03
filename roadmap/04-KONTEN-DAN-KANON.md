@@ -1,8 +1,14 @@
 # Konten, kanon dan game
 
-## Keputusan editorial Day 4, 2 Desember 2026
+## Keputusan editorial Day 4 R6, 4 Desember 2026
 
-Episode yang terpasang di Studio memakai pengumuman upah Jakartawa, keinginan Sari menabung untuk mesin jahit, janji pribadi Pasca, arisan Bu Ida dan pesanan bordir “PB”. Lima adegan berujung pada ajakan mengusulkan bahasan, acara atau pembangunan. Upah, transaksi dan rumah dalam episode adalah keadaan set. Edisi R5 berjalan 63,93 detik. Narator, Sari, Demian dan Pasca menggunakan suara seri. Bu Ida memakai sanggul hitam dengan suara Indonesia Gadis. Percakapan di lapak dan penawaran bordir memadukan ujaran dan pesan tertulis. [Lembar scene dan suara R5](../docs/script/004-day-4-saya-gandakan-ringkas.md)
+Pengguna menyetujui pengerjaan konsep **Kota Sudah Megah, Kok Warganya Nyeker?** setelah menilai hasil server belum memenuhi harapan. Day 4 terbaru meneruskan kota Day 3: hujan pertama, sandal Demian, laporan Pasca, pompa yang memindahkan masalah, fondasi papan pujian menutup saluran, kerja warga, dan punchline Sheaza “Ini live, Pak.” [Breakdown aktif](../docs/script/004-day-4-kota-megah-warga-nyeker.md). Bentuk rumah, alamat dan pemeran memakai data yang sudah ada. Kejadian adalah set fiktif; tidak ada bencana atau penggusuran yang diterapkan pada dunia game.
+
+R6 menggantikan default bawaan lokal, dengan pengaman draf suntingan tetap dipertahankan. R5 dan versi sebelumnya tetap arsip. **Belum disetujui tayang:** 17 ujaran tertahan kuota HeyGen dan pilihan penyedia masih menunggu pengguna. Musik/Foley dan render visual tidak dianggap bukti voice-over atau MP4 lengkap selesai. Komentar tentang kebutuhan kota harus dihimpun dari unggahan yang nantinya benar-benar diterbitkan; belum ada hasil pilihan warga.
+
+## Riwayat keputusan editorial Day 4 R5, 2 Desember 2026
+
+Episode R5 dahulu memakai pengumuman upah Jakartawa, keinginan Sari menabung untuk mesin jahit, janji pribadi Pasca, arisan Bu Ida dan pesanan bordir “PB”. Lima adegan berujung pada ajakan mengusulkan bahasan, acara atau pembangunan. Upah, transaksi dan rumah dalam episode adalah keadaan set. Edisi R5 berjalan 63,93 detik. Narator, Sari, Demian dan Pasca menggunakan suara seri. Bu Ida memakai sanggul hitam dengan suara Indonesia Gadis. Percakapan di lapak dan penawaran bordir memadukan ujaran dan pesan tertulis. [Lembar scene dan suara R5](../docs/script/004-day-4-saya-gandakan-ringkas.md)
 
 ## Riwayat R3 · Day 4, Satu Orang, Satu Sendok
 
