@@ -1,6 +1,40 @@
 # Konsep game: hidup dan berguna di republik
 
-**Keputusan terbaru 24 November 2026:** alamat game **republikwkwkwk.com**. Hak awal setiap akun: rumah subsidi standar gratis, **1.000 Koin Republik**, dan alat dasar sesuai pekerjaan. E-01a/E-02a sudah diimplementasikan lokal: grant sekali per akun lengkap, rumah privat melalui Wisma, progres tanaman lama tetap ada. Belanja/usaha dan peningkatan rumah belum tersedia. Aturan transisi akun lama/perintis dan harga pilot ada di [dokumen 08](08-EKONOMI-DAN-STARTER-PACK.md). Uraian kamar awal di bawah adalah fondasi yang dipertahankan, bukan pembatas hak subsidi baru.
+## Berdagang dengan warga di Jakartawa
+
+Sawi yang dipanen dan papan yang dilukis dapat dijual kepada warga lain. Penjual memilih harga dan menitipkan satu barang di loket pasar. Penawaran tetap tersedia ketika penjual keluar. Pembeli bisa melihat barang dari rumah dan mengikuti petunjuk ke pasar untuk membeli. Uang masuk ke dompet penjual dan barang langsung masuk ke tas pembeli. Papan hasil pembelian bisa dipasang di teras rumah jatah.
+
+## Kerja dan kepemilikan di Jakartawa
+
+Warga dapat mengambil muatan di gudang dan mengantarnya ke pasar selama masih ingin bekerja. Di toko tani mereka bisa menanam sawi di petak latihan pribadi, melihat tanaman tumbuh, kemudian menjual panen ke Bu Ida. Ketiga pesanan pelanggan awal tetap memiliki cerita dan tanda terima sendiri. Warga juga dapat membuat papan bergambar, memasangnya di teras dan melihat hasil karya tetangganya saat lewat.
+
+Saldo yang sama membayar bahan, sepeda listrik, kanopi dan hunian tambahan. Pembeli unit di Balai Hunian memperoleh kunci untuk masuk dan memakai perabotnya. Pemilik dapat menawarkan unit kepada warga lain dengan harga pilihannya. Pembelian menjadikan unit JR alamat pulang saat login. Warga dapat memilih kembali rumah jatah atau unit lain miliknya dari tab Rumah.
+
+## Pekerjaan pertama dari rumah di Jakartawa
+
+Warga keluar dari rumah jatahnya dan membuka **Pesanan pasar** untuk menemukan papan di Pasar Warga. Di papan, warga memilih pelanggan dengan melihat tempat ambil, tujuan dan upah. Sepeda mempercepat perjalanan. Di loket pengambilan, warga mengenali barang pesanan di antara tiga pilihan. Paket tampak pada avatar sampai diserahkan. Loket luar melayani kurir sepanjang hari agar jam tutup gedung tidak memutus perjalanan.
+
+Bu Ida memesan peti sayur untuk warung, Mira memesan cat biru untuk papan sekolah dan Ayu memesan rompi latihan untuk stadion. Warga bisa mengerjakan ketiganya sendiri dalam urutan pilihan mereka, satu pesanan aktif sekaligus. Pesanan aktif ikut akun saat masuk kembali. Setelah tiga pengiriman, papan menunjukkan **Kurir Pasar Jakartawa** beserta tiga bukti pembayaran. Tiga pesanan perkenalan ini tersedia sekali per warga.
+
+### Penataan Jakartawa dan akun komunitas
+
+Admin mengatur posisi rumah, fasilitas terbangun dan taman melalui denah 2D atau model 3D. Seretan merupakan pratinjau sampai admin memilih **Simpan ke jelajah**. Publikasi mengikuti ID aset dan versi dunia. Di persimpangan, aspal dan trotoar bertemu tepi jalan tanah. Dari peta dunia warga dapat membuka akun resmi yang telah diisi admin pada Data server.
+
+### Arah jalan dan perubahan denah publik
+
+Griya Republik memakai petak 24 × 24 m. Sepasang deret berbagi jalan tengah selebar 6 m, lalu pasangan berikutnya memiliki jalan sendiri. Di Kampung Perintis, gang A/B, C/D dan E/F berbagi tiga jalan. Istana, DPR dan kantor menghadap selatan dari boulevard utara. Kampung Perintis berada di selatan pusat lama. Jalan pasar, apotek, sembako dan Balai Hunian menghubungkannya dengan gang Griya Republik di sisi selatan. Sekolah dan stadion berbagi jalan masuk dari barat. Taman bermain berada di dekat akses samping Griya, sementara rumah ibadah tersebar di beberapa lingkungan. Denah awal menjadi acuan sampai admin menerbitkan posisi dan arah baru untuk aset tertentu. Waktu layanan, fungsi bangunan dan identitas rumah mengikuti ID yang sama.
+
+### Kehidupan sehari-hari di Jakartawa
+
+Warga bangun dari kasur, membaca di kursi meja belajar dan menyeduh teh di dapur. Pintu menghadap gang yang dapat dilalui pejalan kaki dan sepeda. Tombol sepeda di atas Lari dapat dipakai untuk naik, turun atau memanggil sepeda. Kaki mendorong pedal depan ke bawah saat sepeda maju. Tanah rumah jatah menyediakan ruang untuk perluasan di masa depan. Saat mulai gelap, tiang jalan dan lampu taman menyala. Pada waktu layanan, warga masuk ke kantor atau toko dan berbicara dengan petugas di meja. Pasar membuka hari lebih awal, kantor memakai hari kerja, dan layanan darurat menjaga loket sepanjang hari. Jadwal memakai WIB dari server. Dialog layanan memberi informasi sesuai tempat.
+
+### Ibu kota yang dimainkan warga
+
+Jakartawa tumbuh di atas dataran kota dengan blok pemerintahan, jalur pasar dan pertokoan, kawasan olahraga serta hunian yang terhubung ke sekolah dan layanan kesehatan. Enam rumah ibadah menempati lingkungan berbeda. Denah publik dan admin mengikuti koordinat gameplay. Episode menggunakan denah syuting tersendiri.
+
+Pintu gedung membuka ruang yang dapat dijelajahi. Warga lain dapat berkunjung ke ruang tamu, sedangkan barang dan aktivitas pribadi mengikuti sesi pemilik. Penduduk kota memiliki nama, tempat bertugas dan rute pendek. Kucing, ayam, bebek dan burung menghidupkan jalur tertentu. Kamera menyediakan tampilan seluruh kota melalui menu Alat.
+
+**Keputusan 25 November 2026.** alamat game **republikwkwkwk.com**. Hak awal setiap akun: rumah subsidi standar gratis, **100 juta Koin Republik**, sepeda dan alat dasar sesuai pekerjaan. E-01a/E-02a sudah diimplementasikan lokal: grant sekali per akun lengkap, rumah privat melalui Wisma, progres tanaman lama tetap ada. Belanja/usaha dan peningkatan rumah belum tersedia. Aturan transisi akun lama/perintis dan harga pilot ada di [dokumen 08](08-EKONOMI-DAN-STARTER-PACK.md). Uraian kamar awal di bawah adalah fondasi yang dipertahankan, bukan pembatas hak subsidi baru.
 
 Rencana terbaru dan pembagian tugas lokal/server: [Game hidup, hunian dan klaim](06-GAME-HIDUP-DAN-HUNIAN.md). Rumah warga cerita kini memiliki kawasan reservasi tersendiri; alokasi akun menunggu verifikasi.
 
@@ -10,7 +44,7 @@ Rencana terbaru dan pembagian tugas lokal/server: [Game hidup, hunian dan klaim]
 
 Game adalah simulasi kehidupan warga multiplayer dengan pembangunan kota bersama. Satu wilayah Jakartawa dibuat padat kegiatan sebelum memperbanyak kota. Pemain dapat maju sendirian; teman membuat kerja, pertunjukan dan kunjungan lebih seru. Tidak ada kewajiban menunggu pemain profesi tertentu online untuk meneruskan tugas dasar.
 
-**Navigasi wilayah admin (25 November 2026):** cakupan dunia yang dapat dilihat adalah lima tujuan kota pada tiga daratan, masing-masing dengan lima kawasan kota/desa/pedesaan/hutan/bukit. Tata Wilayah memfilter wilayah dan membaca denah dari sumber yang sama dengan jelajah serta status bangunan dari server. Jakartawa memiliki denah rinci kanonis: dua belas fasilitas umum berstatus terbangun melalui migrasi dunia resmi, lima tapak ekonomi belum dibangun. Empat kota lain dan kawasan alamnya dapat dilihat serta dijelajahi, tetapi lahan kotanya belum dibangun. Status ini keputusan dunia publik yang terpisah dari playback Day 3; kepemilikan rumah tetap memerlukan verifikasi.
+**Navigasi wilayah admin (25 November 2026):** cakupan dunia yang dapat dilihat adalah lima tujuan kota pada tiga daratan, masing-masing dengan lima kawasan kota/desa/pedesaan/hutan/bukit. Tata Wilayah memfilter wilayah dan membaca denah dari sumber yang sama dengan jelajah serta status bangunan dari server. Jakartawa memiliki denah rinci kanonis: 23 fasilitas sudah terbit melalui migrasi dunia resmi. Empat kota lain dan kawasan alamnya dapat dilihat serta dijelajahi, tetapi lahan kotanya belum dibangun. Status ini keputusan dunia publik yang terpisah dari playback Day 3; kepemilikan rumah tetap memerlukan verifikasi.
 
 **Identitas pemain:** akun dengan profil lengkap masuk ke peta memakai `avatar_config` V15 yang tersimpan di database. Form pemilihan avatar hanya untuk profil belum lengkap atau ketika warga sengaja membuka menu profil/avatar di peta; login ulang tidak meminta memilih lagi.
 

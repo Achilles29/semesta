@@ -31,6 +31,8 @@ class Republic_world_model extends CI_Model
     {
         $row = $this->query("SELECT * FROM world_state WHERE id='republic'")->row_array();
         $result = array('world'=>array('id'=>$row['id'], 'version'=>(int)$row['version'], 'phase'=>$row['phase'], 'publishedAt'=>republic_world_iso($row['published_at'])), 'projects'=>array(), 'facilities'=>array());
+        require_once APPPATH.'helpers/citizen_starter_helper.php';
+        $result['placements']=citizen_world_placements($this->db);
         if ($this->db->table_exists('world_facilities')) foreach ($this->query('SELECT id,city,status FROM world_facilities ORDER BY id')->result_array() as $facility) {
             $result['facilities'][] = array('id'=>$facility['id'], 'city'=>$facility['city'], 'status'=>$facility['status']);
         }
@@ -58,7 +60,31 @@ class Republic_world_model extends CI_Model
         return $result;
     }
 
-    public function state() { return $this->atomic(function () { return $this->snapshot(); }); }
+    public function state()
+    {
+        return $this->atomic(function () {
+            $result = $this->snapshot();
+            require_once APPPATH.'helpers/republic_presence_helper.php';
+            $result['cityActivity'] = republic_city_activity($this->db);
+            $result['starterPlots'] = array();
+            if ($this->db->table_exists('citizen_starter_grants')) {
+                require_once APPPATH.'helpers/citizen_starter_helper.php';
+                // The account insert itself reserves the exterior. Existing grants
+                // retain their parcel even if the account type later changes.
+                $economy=$this->db->table_exists('citizen_economy');
+                $fields=$economy?',e.awning,e.installed_sign':'';
+                $join=$economy?' LEFT JOIN citizen_economy e ON e.citizen_id=c.id':'';
+                $plots = $this->query("SELECT c.id AS number,c.username".$fields." FROM citizens c LEFT JOIN citizen_starter_grants g ON g.citizen_id=c.id".$join." WHERE c.account_type='citizen' OR g.citizen_id IS NOT NULL ORDER BY c.id")->result_array();
+                foreach ($plots as $plot) {
+                    $public=citizen_subsidy_plot($plot['number'],$result['placements']) + array('username'=>$plot['username']);
+                    if (!empty($plot['awning'])) $public['awning']=TRUE;
+                    if (!empty($plot['installed_sign'])) $public['sign']=$plot['installed_sign'];
+                    $result['starterPlots'][]=$public;
+                }
+            }
+            return $result;
+        });
+    }
     public function administration() { return $this->atomic(function () { return $this->snapshot(NULL, TRUE); }); }
     public function work($citizenId)
     {
@@ -114,7 +140,23 @@ class Republic_world_model extends CI_Model
             if ($replay = $this->replay('admin', $payload)) return $this->fresh_replay($replay,NULL,TRUE);
             if ((int)$world['version'] !== $payload['expectedVersion']) throw new Republic_world_error('Dunia telah berubah. Muat ulang dan tinjau sebelum menerbitkan.', 409, 'version_conflict', array('worldVersion'=>(int)$world['version']));
             $before = $this->snapshot(); $now = republic_world_now();
-            if ($payload['action'] === 'publish') {
+            if ($payload['action'] === 'place_asset') {
+                $id=$payload['assetId'];
+                if (!$this->db->table_exists('world_scenes')) throw new Republic_world_error('Penyimpanan tata wilayah belum tersedia.',503);
+                if (strpos($id,'subsidy-')===0) {
+                    $known=preg_match('/^subsidy-([1-9][0-9]*)$/D',$id,$m) && $this->query("SELECT c.id FROM citizens c LEFT JOIN citizen_starter_grants g ON g.citizen_id=c.id WHERE c.id=? AND (c.account_type='citizen' OR g.citizen_id IS NOT NULL)",array($m[1]))->row_array();
+                } elseif (strpos($id,'founder-')===0) {
+                    $registry=json_decode(file_get_contents(FCPATH.'game-src/citizen-story-homes.json'),TRUE);
+                    $known=in_array($id,array_column($registry['homes'],'id'),TRUE);
+                } else {
+                    $known=$this->query("SELECT id FROM world_facilities WHERE id=? AND city='jakarta' AND status='built'",array($id==='taman-griya'?'taman':$id))->row_array();
+                }
+                if (!$known) throw new Republic_world_error('Aset tidak ditemukan di Jakartawa.',404);
+                $placements=$before['placements'];
+                $placements[$id]=array('x'=>$payload['x'],'z'=>$payload['z'],'front'=>$payload['front']);
+                $this->query("INSERT INTO world_scenes (region,scene_json,updated_at) VALUES ('jakartawa_placements',?,?) ON DUPLICATE KEY UPDATE scene_json=VALUES(scene_json),updated_at=VALUES(updated_at)",array(json_encode($placements),$now));
+                $this->query("UPDATE world_state SET version=version+1,published_at=? WHERE id='republic'",array($now));
+            } elseif ($payload['action'] === 'publish') {
                 if ($payload['phase'] === $world['phase']) throw new Republic_world_error('Fase dunia sudah sama.',409,'no_change');
                 $this->query("UPDATE world_state SET phase=?,version=version+1,published_at=? WHERE id='republic'", array($payload['phase'],$now));
             } else {

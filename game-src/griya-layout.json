@@ -1,0 +1,11 @@
+{
+  "firstColumnX": 26,
+  "firstLaneZ": 294,
+  "lotSize": 24,
+  "columns": 8,
+  "lanesPerBlock": 4,
+  "blockWidth": 216,
+  "westStreetX": 8,
+  "eastStreetX": 212,
+  "marketStreetZ": 264
+}

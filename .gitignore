@@ -2,6 +2,7 @@
 /application/config/database_local.php
 /application/config/encryption_key_local.php
 /application/config/visitor_private.php
+/application/cache/.game-build-*/
 /application/cache/sessions/*
 !/application/cache/sessions/.gitkeep
 # Publish only the small frontend release; public models/audio remain in public/.

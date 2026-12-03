@@ -53,7 +53,7 @@ try {
     $connection=new mysqli($fixture['hostname'],$fixture['username'],$fixture['password'],'',$fixture['port']??3306);
     $scratch='republic_world_test_'.bin2hex(random_bytes(6));
     $connection->query('CREATE DATABASE `'.$scratch.'` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');$connection->select_db($scratch);
-    $connection->query('CREATE TABLE citizens (id BIGINT UNSIGNED PRIMARY KEY,is_active TINYINT NOT NULL,account_type VARCHAR(20),gender VARCHAR(32),occupation VARCHAR(48),avatar_config LONGTEXT) ENGINE=InnoDB');
+    $connection->query('CREATE TABLE citizens (id BIGINT UNSIGNED PRIMARY KEY,username VARCHAR(48),is_active TINYINT NOT NULL,account_type VARCHAR(20),gender VARCHAR(32),occupation VARCHAR(48),avatar_config LONGTEXT) ENGINE=InnoDB');
     $connection->query("INSERT INTO citizens(id,is_active,account_type,gender,occupation) VALUES(1,1,'citizen','male','buruh'),(2,1,'admin','female','buruh'),(3,0,'citizen',NULL,NULL),(4,1,'citizen',NULL,NULL)");
     $avatar=json_encode(json_decode(file_get_contents(FCPATH.'game-src/avatar-v15-presets.json'),TRUE)[0]['config']);
     $statement=$connection->prepare('UPDATE citizens SET avatar_config=? WHERE id IN (1,2)');$statement->bind_param('s',$avatar);$statement->execute();$statement->close();
@@ -141,6 +141,27 @@ try {
     check_world($status===200 && $beforePhase['world']['phase']==='before-day2' && $beforePhase['world']['version']===5 && $beforePhase['history'][0]['reason']==='Explicit phase fixture publication','Phase publication/audit failed');
     list($status,$afterPhase)=action_world('world_admin',$cookies['admin'],$adminCsrf,'publish',array('phase'=>'after-day2','expectedVersion'=>5,'reason'=>'Restore canonical fixture phase'));
     check_world($status===200 && $afterPhase['world']['phase']==='after-day2' && $afterPhase['world']['version']===6 && $afterPhase['projects']==$finished['projects'],'Phase publication altered construction progress');
+    $connection->query('CREATE TABLE citizen_starter_grants (citizen_id BIGINT PRIMARY KEY)');
+    $connection->query('INSERT INTO citizen_starter_grants VALUES (1),(2)');
+    $plots=http_world('resource=world_state',$cookies['guest'])[1]['starterPlots'];
+    check_world(array_column($plots,'number')===array(1,2,3,4),'Missing or duplicate plots for existing accounts/grants');
+    $connection->query("INSERT INTO citizens(id,is_active,account_type) VALUES (5,1,'citizen')");
+    $more=http_world('resource=world_state',$cookies['guest'])[1]['starterPlots'];
+    check_world(count($more)===5 && array_slice($more,0,4)===$plots && $more[4]['number']===5,'New citizen failed to add exactly one stable plot');
+    check_world(array_keys($more[4])===array('number','x','z','front','username') && count(array_unique(array_map(function ($p){return $p['x'].','.$p['z'];},$more)))===5,'Shared coordinates or private plot data');
+    $connection->query('CREATE TABLE world_scenes (region VARCHAR(24) PRIMARY KEY,scene_json LONGTEXT,updated_at DATETIME) ENGINE=InnoDB');
+    $place=array('assetId'=>'masjid','x'=>-81,'z'=>130,'front'=>-1,'expectedVersion'=>6,'reason'=>'Atur posisi bangunan uji','requestId'=>'asset_placement_test_001');
+    list($status,$placed)=action_world('world_admin',$cookies['admin'],$adminCsrf,'place_asset',$place);
+    check_world($status===200 && $placed['world']['version']===7 && $placed['placements']['masjid']['x']==-81,'Admin facility placement did not persist');
+    check_world(action_world('world_admin',$cookies['admin'],$adminCsrf,'place_asset',$place)[1]['replayed'],'Placement retry was not idempotent');
+    unset($place['requestId']);$place['assetId']='subsidy-2';
+    check_world(action_world('world_admin',$cookies['admin'],$adminCsrf,'place_asset',$place)[0]===409,'Stale placement overwrote world');
+    $place['expectedVersion']=7;$place['x']=72;$place['z']=-135;
+    check_world(action_world('world_admin',$cookies['admin'],$adminCsrf,'place_asset',$place)[0]===200,'Unable to place existing parcel');
+    $placedWorld=http_world('resource=world_state',$cookies['guest'])[1];$lot=$placedWorld['starterPlots'][1];
+    check_world($lot['number']===2 && $lot['x']==72 && $lot['front']===-1 && isset($placedWorld['placements']['masjid']),'A second public session failed to see both positions');
+    $place['assetId']='founder-livia';$place['expectedVersion']=8;
+    check_world(action_world('world_admin',$cookies['admin'],$adminCsrf,'place_asset',$place)[0]===200,'Unable to place registered Perintis address');
     echo 'PASS '.$checks." isolated world checks: HTTP sessions, authority/CSRF, migration repeatability, shared progress, replay/conflict, presence/distance/timers, rollback, pause/return, concurrent final unit, exactly-once XP.\n";
     echo "Tests use real MySQL and actual API/model methods with a test-only HTTP/session adapter; they do not claim production login, browser, device, or network anti-cheat validation.\n";
 } catch(Throwable $error) { fwrite(STDERR,'FAIL world fixture: '.$error->getMessage()."\n");$failed=TRUE; }

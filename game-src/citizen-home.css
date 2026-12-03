@@ -23,3 +23,13 @@
 .citizen-home button:focus-visible,.ch-panel summary:focus-visible{outline:3px solid #edbf65;outline-offset:3px}.capture-mode .citizen-home{display:none!important}
 @media(max-width:620px){.ch-room{inset:4px;border-radius:13px}.ch-room>header{padding:12px;gap:8px}.ch-room h2{font-size:15px}.ch-exit{min-width:98px;font-size:11px;padding:7px 9px;gap:5px}.ch-room>footer{padding:12px;gap:9px;flex-wrap:wrap}.ch-room>footer>div{flex-basis:100%}.ch-slot-action{flex:1}.ch-room-sync{font-size:11px;padding:9px}.ch-room>footer p{font-size:11px}.ch-action{font-size:12px}}
 @media(max-height:470px){.ch-room>header{padding:7px 12px}.ch-room h2{font-size:14px}.ch-room>footer{padding:7px 12px}.ch-room>footer p{font-size:10px}.ch-room-stage{min-height:70px}.ch-room .ch-eyebrow{display:none}}
+.ch-activities{display:flex;flex-wrap:wrap;gap:5px;padding:6px 12px;background:#f4e6cf}.ch-activities button{color:#244c40;background:white;border:1px solid #a9b69c;border-radius:8px;padding:7px;cursor:pointer}.ch-room{overflow:auto}.ch-room-stage{isolation:isolate}
+.ch-walk-help{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);max-width:94%;width:max-content;color:#fff7df;background:#294c43e8;padding:5px 10px;border-radius:12px;font:12px system-ui;pointer-events:none}
+.ch-room-stage canvas{touch-action:none}
+.ch-room [data-dismiss-narrator]{border:0;background:transparent;text-decoration:underline;color:#386356;cursor:pointer}
+.city-interior{width:min(96vw,1100px);height:min(92dvh,800px);max-height:96dvh;border:0;border-radius:15px;padding:0;color:#244b43;background:#f3ebd7}
+.city-interior[open]{display:flex;flex-direction:column}.city-interior::backdrop{background:#183b39bf}.city-interior header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px}.city-interior header strong{display:block}.city-interior header small{font:12px system-ui}.city-interior .ch-room-stage{min-height:0}.city-interior canvas{width:100%;height:100%}
+.city-service-desk{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 16px;font:14px/1.4 system-ui}
+.city-service-desk button{border:0;border-radius:8px;padding:10px 14px;color:white;background:#315e50;cursor:pointer}
+.rw-hud-active .rw-door{height:auto;min-height:var(--rw-chatAction-height);white-space:normal;line-height:1.2}.rw-door small{display:block;font-size:10px;margin-top:2px}.rw-door:disabled{opacity:.94;background:#423e39}
+.rw-hud-active .rw-tools .explore-top-actions{max-height:calc(100dvh - 108px);overflow-y:auto}

@@ -17,7 +17,7 @@ class Citizen_home_model extends CI_Model
         $tool = citizen_starter_tool($citizen['occupation']);
         // Caller holds the citizen lock. PK and unique home ID are additional
         // protection against retries, simultaneous sessions and job changes.
-        $this->query('INSERT IGNORE INTO citizen_starter_grants (citizen_id,occupation_at_grant,tool_id,tool_label,home_id,granted_at) VALUES (?,?,?,?,?,?)',
+        $this->query('INSERT IGNORE INTO citizen_starter_grants (citizen_id,occupation_at_grant,tool_id,tool_label,home_id,granted_at,grant_version,coins_granted,coin_balance) VALUES (?,?,?,?,?,?,2,100000000,100000000)',
             array($citizenId,$citizen['occupation'],$tool[0],$tool[1],'subsidy-'.$citizenId,$now));
     }
 
@@ -61,15 +61,23 @@ class Citizen_home_model extends CI_Model
             'home'=>array('id'=>'home-'.$citizenId,'address'=>'Wisma Warga · Kamar '.str_pad((string)$citizenId,8,'0',STR_PAD_LEFT),
                 'unlocked'=>$row['mission_status']==='completed','inside'=>$this->inside($row,$sessionHash),'decorationPlaced'=>(bool)$row['decoration_placed'],'slotId'=>'welcome-shelf'),
             'inventory'=>array('welcomePlant'=>(int)$row['welcome_plant']),'serverTime'=>citizen_home_iso(citizen_home_now()));
+        $history=$this->query("SELECT MAX(CASE WHEN action='enter_home' THEN created_at END) AS last_entry, MAX(action='read_welcome_v1') AS welcome_read, MAX(action='leave_home') AS has_returned FROM citizen_home_requests WHERE citizen_id=?",array($citizenId))->row_array();
+        $result['home']['lastEntryAt']=citizen_home_iso($history['last_entry']);
+        $result['home']['welcomeRead']=(bool)$history['welcome_read'];
+        $result['home']['hasReturned']=(bool)$history['has_returned'];
         if ($starter) {
             $result['home']['id']=$starter['home_id'];
             $result['home']['kind']='subsidy';
+            $result['home']['plot']=citizen_subsidy_plot($citizenId,citizen_world_placements($this->db));
+            $result['home']['doorUnlocked']=TRUE;
+            $result['home']['entrance']=citizen_subsidy_door($result['home']['plot']);
             $result['home']['address']='Griya Republik · RS-'.str_pad((string)$citizenId,8,'0',STR_PAD_LEFT);
             $result['home']['unlocked']=TRUE;
             $result['starter']=array('version'=>(int)$starter['grant_version'],'grantedAt'=>citizen_home_iso($starter['granted_at']),
                 'coinsGranted'=>(int)$starter['coins_granted'],'balance'=>(int)$starter['coin_balance'],
-                'occupation'=>$starter['occupation_at_grant'],'tools'=>array(array('id'=>$starter['tool_id'],'label'=>$starter['tool_label'],'quantity'=>1)),
-                'spendingAvailable'=>FALSE);
+                'bicycle'=>(int)$starter['grant_version'] >= 2, 'occupation'=>$starter['occupation_at_grant'],'tools'=>array(array('id'=>$starter['tool_id'],'label'=>$starter['tool_label'],'quantity'=>1)),
+                'residenceUnit'=>citizen_residence_unit($this->db,$citizenId),
+                'spendingAvailable'=>$this->db->table_exists('citizen_economy'));
         } else $result['starter']=NULL;
         return $result;
     }
@@ -97,13 +105,17 @@ class Citizen_home_model extends CI_Model
         finally { $this->db->db_debug = $debug; }
     }
 
-    private function nearby($citizenId, $clerk = FALSE)
+    private function nearby($citizenId, $clerk = FALSE, $allowOwnDoor = FALSE)
     {
         // Existing presence is client-reported: freshness, scope and distance
         // are checked here, but this is not authoritative movement anti-cheat.
         $position = $this->query("SELECT x,z FROM citizen_presence WHERE citizen_id=? AND destination='republic' AND region='world' AND updated_at>DATE_SUB(NOW(),INTERVAL 8 SECOND) AND updated_at<=NOW()",array($citizenId))->row_array();
         if (!$position) throw new Citizen_home_error('Posisi warga kedaluwarsa. Kembali ke jelajah.',409,'presence_expired');
         $distance = hypot((float)$position['x']-($clerk?9:38),(float)$position['z']-($clerk?6:3));
+        if ($allowOwnDoor && $distance > 3) {
+            $door = citizen_subsidy_door(citizen_subsidy_plot($citizenId,citizen_world_placements($this->db)));
+            $distance = min($distance, hypot((float)$position['x']-$door['x'], (float)$position['z']-$door['z']));
+        }
         if (!is_finite($distance) || $distance > 3) throw new Citizen_home_error($clerk?'Dekati petugas di alun-alun.':'Dekati pintu Wisma Warga.',409,'too_far');
     }
 
@@ -124,17 +136,19 @@ class Citizen_home_model extends CI_Model
                 $this->query("UPDATE citizen_homes SET mission_status='carrying',mission_accepted_at=?,version=version+1,updated_at=? WHERE citizen_id=?",array($now,$now,$citizenId));
             } elseif ($action === 'deliver') {
                 if ($home['mission_status'] !== 'carrying') throw new Citizen_home_error('Tidak ada paket sambutan yang perlu diserahkan.',409,$home['mission_status']==='completed'?'mission_completed':'parcel_missing');
-                $this->nearby($citizenId);
+                if (!$this->inside($home,$sessionHash)) throw new Citizen_home_error('Masuk ke rumah untuk menyerahkan paket.',409,'home_session_required');
                 if (citizen_home_elapsed($home['mission_accepted_at']) < 2) throw new Citizen_home_error('Perjalanan paket belum selesai.',409,'travel_too_fast');
                 $plantDelta = 1;
                 $this->query("UPDATE citizen_homes SET mission_status='completed',mission_completed_at=?,welcome_plant=1,version=version+1,updated_at=? WHERE citizen_id=?",array($now,$now,$citizenId));
             } elseif ($action === 'enter_home') {
-                if (!$this->has_starter() && $home['mission_status'] !== 'completed') throw new Citizen_home_error('Serahkan paket sambutan untuk mengambil kunci kamar.',409,'home_locked');
+                if (!$this->has_starter() && $home['mission_status'] === 'not_started') throw new Citizen_home_error('Serahkan paket sambutan untuk mengambil kunci kamar.',409,'home_locked');
                 if (!$this->inside($home,$sessionHash)) {
-                    $this->nearby($citizenId);
+                    $this->nearby($citizenId,FALSE,$this->has_starter());
                     $this->query('UPDATE citizen_homes SET interior_session_hash=?,version=version+1,updated_at=? WHERE citizen_id=?',array($sessionHash,$now,$citizenId));
                     $this->query('DELETE FROM citizen_presence WHERE citizen_id=?',array($citizenId));
                 }
+            } elseif ($action === 'read_welcome_v1') {
+                if (!$this->inside($home,$sessionHash)) throw new Citizen_home_error('Masuk ke rumah sebelum menutup pesan.',409,'home_session_required');
             } elseif ($action === 'leave_home') {
                 // Leaving is always safe without a public presence heartbeat.
                 // Another device cannot clear the current room's session.
@@ -152,6 +166,12 @@ class Citizen_home_model extends CI_Model
                 }
             }
             $result = $this->snapshot($citizenId,$sessionHash);
+            if ($action==='read_welcome_v1') $result['home']['welcomeRead']=TRUE;
+            if ($action==='enter_home') $result['home']['lastEntryAt']=citizen_home_iso($now);
+            if ($action==='leave_home') {
+                $result['firstReturn']=!$result['home']['hasReturned'] && $this->inside($home,$sessionHash);
+                $result['home']['hasReturned']=TRUE;
+            }
             $this->query('INSERT INTO citizen_home_ledger (citizen_id,request_id,action,plant_delta,placed_before,placed_after,mission_status,home_version,created_at) VALUES (?,?,?,?,?,?,?,?,?)',array($citizenId,$payload['requestId'],$action,$plantDelta,(int)$home['decoration_placed'],(int)$result['home']['decorationPlaced'],$result['mission']['status'],$result['version'],$now));
             $this->query('INSERT INTO citizen_home_requests (citizen_id,request_id,payload_hash,action,created_at) VALUES (?,?,?,?,?)',array($citizenId,$payload['requestId'],$hash,$action,$now));
             return array_merge($result,array('ok'=>TRUE,'replayed'=>FALSE));

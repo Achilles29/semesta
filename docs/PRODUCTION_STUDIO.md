@@ -51,3 +51,21 @@ Build Vite dan lint PHP juga harus lulus. Tes CPU/DOM/container **tidak menguji 
 - Tombol **Buat MP4** dapat ditekan saat scene masih dimuat; Studio menampilkan status dan otomatis melanjutkan setelah scene siap. Selama pemrosesan audio atau ekspor aktif, tombol dinonaktifkan dan status menunjukkan tahapnya.
 - Jika gagal, catat teks status dan persentase. Penyebab kehilangan konteks grafis dipertahankan, bukan diganti menjadi pembatalan biasa. Muat ulang dan pilih 720p bila beban perangkat terlalu tinggi. Dukungan encoder H.264/AAC mengikuti browser/perangkat.
 - Jika server masih memakai bundle lama setelah pull, ikuti [panduan deploy](HANDOVER_PENGEMBANGAN_DI_SERVER.md). Rilis `assets/game` kini ikut Git; sumber JavaScript dan rilis hasil build harus masuk commit yang sama. Jangan menganggap perubahan lokal sudah tersedia di server sebelum commit/push/pull rilis tersebut.
+
+## Day 4 · Saya Gandakan. Pakai Uang Pribadi.
+
+Dalam Produksi, pilih **Day 4**. Jika yang terbuka masih draf suntingan lama, **Muat Day 4 terbaru** mengunduh salinannya lalu membuka edisi ringkas. Kenali versi ini dari durasi **1:03,9**, 18 shot dan status **11 cue suara terpasang**. Coba putar bagian pasar mulai detik 7 untuk memeriksa suara Bu Ida dan posisi duduk Sari. Pesanan bordir Pasca dimulai sekitar detik 47. [Scene dan rekaman R5](script/004-day-4-saya-gandakan-ringkas.md)
+
+## Arsip Day 4 · Satu Orang, Satu Sendok
+
+Edisi R3 menampilkan headline harga cabai 1 Desember 2026, dilanjutkan komedi warung 75,2 detik. Kamera bergerak dari ukuran sambal di piring ke foto 4× dan kembali ke piring aslinya. Watermark IG di kanan atas, kontak lain dapat diunduh lewat **Caption unggahan**. [Naskah, sumber dan pratinjau](script/004-day-4-satu-orang-satu-sendok.md)
+
+Di host Nginx Jakartawa, aturan aset admin berada di `/www/server/panel/vhost/nginx/extension/www.republikwkwkwk.com/semesta-production-assets.conf`. Lokasi di bawah ini harus didahulukan dari penanganan JS/CSS statis, sehingga rute CodeIgniter dapat memeriksa sesi, manifest publik dan permintaan Range. Konfigurasi Apache proyek ada di `.htaccess`.
+
+```nginx
+location ~* ^/(?:assets/game/(?:assets/|\.vite/)|(?:public|assets/game)/audio/produksi/|game-src/(?:production-|admin-)[^/]*$) {
+    rewrite ^ /index.php last;
+}
+```
+
+Saat mengganti aturan cache, uji URL modul privat yang pernah diakses di CDN dan origin secara terpisah. Respons privat dari origin memakai `private, no-store`. Objek lama yang sudah tersimpan di CDN memerlukan invalidasi untuk berlaku segera.

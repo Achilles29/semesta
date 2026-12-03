@@ -7,6 +7,11 @@ export const REPUBLIC_PARKS=Object.freeze([
   {id:'taman-perintis',name:'Taman Perintis',x:265,z:-40,radius:15},
   {id:'taman-kerukunan',name:'Taman Kerukunan',x:48,z:190,radius:10},
 ]);
+export const PUBLIC_PARKS=Object.freeze(REPUBLIC_PARKS.map(p=>{
+  if(p.id==='taman-perintis')return {...p,x:268,z:146};
+  if(p.id==='taman-kerukunan')return {...p,x:48,z:198};
+  return p;
+}));
 export function segmentDistance(x,z,a,b){const dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz)));return Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t);}
 export function waterDistance(x,z){
   const river=Math.min(...REPUBLIC_RIVER.points.slice(1).map((p,i)=>segmentDistance(x,z,REPUBLIC_RIVER.points[i],p)))-REPUBLIC_RIVER.width/2;

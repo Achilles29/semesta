@@ -9,12 +9,12 @@ const overlaps=(a,b)=>a.x<b.x+b.width-.1&&b.x<a.x+a.width-.1&&a.y<b.y+b.height-.
 const cases=[[320,568,true],[360,640,true],[390,844,true],[768,1024,true],[1366,768,false],[640,360,true],[844,390,true],[768,1024,false]];
 for(const [width,height,coarse] of cases){
   const layout=worldHudLayout(width,height,{coarse}),r=layout.regions;
-  const visible=['header','nav','minimap','online','home','activity','action','chatAction','run','zoom'];
+  const visible=['header','nav','minimap','online','home','activity','action','chatAction','run','bike','zoom'];
   if(!layout.landscape)visible.push('waypoint');
   if(layout.touch)visible.push('joystick');if(!layout.phone&&!layout.landscape&&!layout.touch)visible.push('hint');
   for(const key of visible){const a=r[key];assert.ok(a.x>=0&&a.y>=0&&a.width>0&&a.height>0&&a.x+a.width<=width+.1&&a.y+a.height<=height+.1,`${width}x${height}: ${key} outside viewport`);}
   for(let i=0;i<visible.length;i++)for(let j=i+1;j<visible.length;j++)assert.ok(!overlaps(r[visible[i]],r[visible[j]]),`${width}x${height}: ${visible[i]} overlaps ${visible[j]}`);
-  for(const key of ['nav','action','chatAction','run','zoom'])assert.ok(r[key].height>=40,`${key} has a touch-sized target`);
+  for(const key of ['nav','action','chatAction','run','bike','zoom'])assert.ok(r[key].height>=40,`${key} has a touch-sized target`);
   assert.ok(r.minimap.width>=88,'Minimap stays visible and usable');assert.ok(r.home.height>=60,'Home has its own reserved region');
   const parent=document.createElement('section');applyWorldHudLayout(parent,width,height,{coarse});
   assert.equal(parent.style.getPropertyValue('--rw-minimap-x'),`${r.minimap.x}px`);assert.equal(parent.style.getPropertyValue('--rw-action-y'),`${r.action.y}px`);

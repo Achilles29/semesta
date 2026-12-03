@@ -24,6 +24,15 @@ class Production_asset_access
         }
         $this->public_files = $this->manifest_files($manifest, $public_keys);
         $this->built_files = $this->manifest_files($manifest, array_unique(array_merge($public_keys, $admin_keys)));
+        if (isset($manifest['previous-public-release'])) {
+            $retained = $this->manifest_files($manifest, array('previous-public-release'));
+            foreach ($retained as $path => $value) {
+                // Current release permissions always take precedence on shared names.
+                if (!isset($this->built_files[$path]) && preg_match('~^assets/game/assets/[\w.-]+$~D', $path)) {
+                    $this->built_files[$path] = $this->public_files[$path] = TRUE;
+                }
+            }
+        }
     }
 
     public static function guarded($path)

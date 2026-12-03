@@ -1,5 +1,15 @@
 # Audit kesesuaian seluruh panel admin
 
+**ADM-06b dan A-12, 26 November 2026.** **Atur bangunan 3D** membuka model Jakartawa. Pilih aset dari daftar untuk memusatkan kamera, atau tarik langsung modelnya. **Batal** mengembalikan posisi terbit. Pada **Data server**, formulir **Akun media sosial Republik** mengatur tautan publik Instagram, TikTok, Facebook, YouTube dan Threads.
+
+**ADM-06, 26 November 2026.** Pada Tata Wilayah, tombol **Denah Jakartawa 2D** membuka denah publik. Pilih aset, geser atau ketuk titik tujuan, atau isi koordinat X/Z. Arah pintu dapat diatur utara/selatan. Pratinjau ditandai kuning. **Simpan ke jelajah** menerbitkan satu aset lewat sesi admin dan mencatat versi dunia. Rumah perintis, rumah RS, fasilitas terbangun dan Taman Bermain Griya dapat dipilih. Laboratorium aset bebas mempertahankan draf untuk tiga wilayah editornya.
+
+## Pengaturan pendaftaran warga, 25 November 2026
+
+Kelompok Data & pengaturan memiliki tiga halaman: Data server di rute lama, Email & verifikasi untuk koneksi SMTP dan aturan masuk, serta Google SSO untuk klien OAuth web. Kedua formulir menyediakan panduan pengisian dan uji pendaftaran. Nilai panel disimpan terenkripsi di `app_settings` dengan kunci privat aplikasi. Konfigurasi environment/berkas privat yang telah ditentukan server tetap diutamakan per layanan. Kelengkapan konfigurasi dan penerimaan email/login nyata dicatat secara terpisah di A-06 dan A-07.
+
+Admin mengatur subjek, isi pesan, dan teks tautan pada bagian **Isi email verifikasi**. Tautan pribadi dan masa berlaku berasal dari server. Perubahan kalimat berlaku pada pengiriman berikutnya, termasuk kirim ulang.
+
 ## Keputusan Tata Wilayah terkini — 25 November 2026
 
 Tata Wilayah sekarang memfilter kota/kawasan dan menampilkan keadaan dunia jelajah yang dibaca dari `world_state`, termasuk daftar `facilities` yang berversi. Tidak ada pilihan tampilan berdasarkan Day konten. Dua belas fasilitas Jakartawa tampil sebagai terbangun setelah migrasi resmi dijalankan; lima tapak ekonomi tetap lahan. Hunian & ekonomi membedakan status terbangun dari rencana menggunakan respons server. Jika server gagal dibaca, panel menyatakan status belum terverifikasi. Uraian lapisan terbit/rencana pada audit terdahulu di bawah ini adalah riwayat implementasi yang telah diganti.

@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import * as THREE from 'three';
-import {STORY_HOMES,STORY_ROADS,STORY_NEIGHBORHOOD,PUBLIC_SITEPLAN_BOUNDS,storyHomeLocation} from '../game-src/citizen-story-homes.js';
+import {publicStoryHomes,PUBLIC_STORY_ROADS as STORY_ROADS,STORY_NEIGHBORHOOD,PUBLIC_SITEPLAN_BOUNDS,storyHomeLocation} from '../game-src/citizen-story-homes.js';
 import {createStoryHomes} from '../game-src/citizen-story-homes-geometry.js';
 import {CAPITAL_LAYOUT,distanceToSegment,moveWorldPosition} from '../game-src/republic-world-layout.js';
 import {worldResidents,worldMovementSpeed} from '../game-src/republic-openworld.js';
 import {avatarSpeed,animateAvatar} from '../game-src/avatar-runtime.js';
 import {mapLocation,sitePlanSvg,projectWorldPoint} from '../game-src/republic-map.js';
+const STORY_HOMES=publicStoryHomes();
 const roster=JSON.parse(await readFile('game-src/citizen-roster.json','utf8')).citizens;
 assert.equal(STORY_HOMES.length,48);assert.equal(new Set(STORY_HOMES.map(h=>h.id)).size,48);
 assert.deepEqual(STORY_HOMES.map(h=>h.storyCitizenId).sort(),roster.map(c=>c.id).sort());
@@ -22,7 +23,7 @@ for(const [i,h] of STORY_HOMES.entries()){
   for(const p of CAPITAL_LAYOUT.housingPlots)assert.ok(!intersect(a,{minX:p.x-4,maxX:p.x+4,minZ:p.z-4,maxZ:p.z+4}));
   for(const road of [...CAPITAL_LAYOUT.roads,...STORY_ROADS])assert.ok(distanceToSegment(h.x,h.z,road.from,road.to)>=4.25+road.width/2,`${h.id}: road clearance`);
   const entry=location.entry;assert.ok(!world.colliders.some(b=>entry.x>b.minX&&entry.x<b.maxX&&entry.z>b.minZ&&entry.z<b.maxZ));
-  const stopped=moveWorldPosition({x:entry.x,z:entry.z,y:0},{x:0,z:-3},{colliders:world.colliders,surfaces:[],city:'jakarta'});assert.ok(stopped.z>=h.z+4.25,'Closed reserved home blocks entry');
+  const stopped=moveWorldPosition({x:entry.x,z:entry.z,y:0},{x:0,z:-3*h.front},{colliders:world.colliders,surfaces:[],city:'jakarta'});assert.ok((stopped.z-h.z)*h.front>=4.25,'Closed reserved home blocks entry');
 }
 assert.equal((sitePlanSvg().match(/data-story-home=/g)||[]).length,48);assert.ok(!sitePlanSvg({city:'bandung'}).includes('data-story-home'));
 const empty=createStoryHomes({scene,city:'bandung'});assert.equal(empty.root.children.length,0);empty.dispose();

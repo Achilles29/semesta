@@ -94,6 +94,8 @@ class Semesta_model extends CI_Model
         if (!$row) return NULL;
         $this->load->helper('citizen_identity');
         $profession = $this->db->select('label')->where('master_type', 'occupation')->where('master_value', $row['occupation'])->get('citizen_master_data')->row_array();
+        require_once APPPATH.'helpers/citizen_starter_helper.php';
+        $row['residenceUnit'] = citizen_residence_unit($this->db,$id);
         $row['identity_card'] = citizen_identity_card($row, $profession ? $profession['label'] : '');
         $row['profile_complete'] = citizen_profile_complete($row);
         return $row;
@@ -118,6 +120,16 @@ class Semesta_model extends CI_Model
         if ($existing) return $this->db->where('setting_key', $key)->update('app_settings', $record);
         $record['setting_key'] = $key;
         return $this->db->insert('app_settings', $record);
+    }
+
+    public function replace_app_setting($key, $previous, $value)
+    {
+        if ($previous === NULL) {
+            $query = $this->db->query('INSERT IGNORE INTO app_settings (setting_key,setting_value,updated_at) VALUES (?,?,NOW())', array($key,$value));
+        } else {
+            $query = $this->db->query('UPDATE app_settings SET setting_value=?, updated_at=NOW() WHERE setting_key=? AND BINARY setting_value=?', array($value,$key,$previous));
+        }
+        return $query ? $this->db->affected_rows() : FALSE;
     }
 
     public function get_ideas()

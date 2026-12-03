@@ -1,6 +1,8 @@
 # Register rumah warga perintis
 
-Status 24 November 2026: 48 eksterior bernama tersedia di Kampung Perintis, enam gang A-F. Seluruhnya reservasi identitas cerita, belum kepemilikan akun. DD muncul sekali sesuai roster yang sudah dideduplikasi. Aturan klaim: [rencana hunian](06-GAME-HIDUP-DAN-HUNIAN.md).
+**Penempatan publik, 26 November 2026.** Ke-48 rumah dengan ID dan alamat dalam register ini menempati Kampung Perintis di selatan pusat lama. Koordinat jelajah diperoleh melalui `publicStoryHomes`. Koordinat dasar dalam JSON tetap menjadi acuan set produksi.
+
+Status 25 November 2026. Tersedia 48 rumah bernama dengan ruang tamu untuk pengunjung di Kampung Perintis, enam gang A-F. Seluruhnya reservasi identitas cerita, belum kepemilikan akun. DD muncul sekali sesuai roster yang sudah dideduplikasi. Aturan klaim: [rencana hunian](06-GAME-HIDUP-DAN-HUNIAN.md).
 
 ID dan alamat stabil berasal dari `game-src/citizen-story-homes.json`; jangan memberikan rumah berdasarkan kecocokan nama akun. Perubahan nama/identitas harus ditinjau dan dicatat.
 

@@ -5,7 +5,7 @@ import {compileScenario} from './production-scenario.js';
 import {speechCues} from './production-speech-cues.js';
 
 const cache=new Map();
-export const hasStoryAudio=scenario=>scenario.shots.some(s=>speechCues(s).length||s.sound||s.protest||(scenario.set==='development'&&s.musicBedVolume>0));
+export const hasStoryAudio=scenario=>scenario.shots.some(s=>speechCues(s).length||s.sound||s.protest||(['development','gang','warung'].includes(scenario.set)&&s.musicBedVolume>0));
 function assetUrl(file,directory='day-1'){
   const avatarBase=new URL(globalThis.window?.SEMESTA_AVATAR_V15_BASE||'../public/models/characters/v15/',globalThis.location?.href||'http://localhost/project/admin/');
   return new URL('../../../audio/produksi/'+directory+'/'+file,avatarBase).href;
@@ -18,7 +18,7 @@ export async function loadStoryAudio(scenario,context,{rhythm=true,voices=true,f
   const compiled=compileScenario(scenario),cues=compiled.shots.flatMap(shot=>speechCues(shot).map(cue=>({...cue,start:shot.start+(cue.offset??.3)})));
   const keys=voices?[...new Set(cues.map(c=>c.key))]:[];
   const useMusic=rhythm&&compiled.shots.some(s=>s.sound);
-  const useBed=rhythm&&['republic','construction','development'].includes(scenario.set)&&(cues.length>0||scenario.set==='development')&&(useMusic||compiled.shots.some(s=>s.musicBedVolume!==undefined));
+  const useBed=rhythm&&['republic','construction','development','market','gang','warung','gandakan'].includes(scenario.set)&&(cues.length>0||['development','gang','warung'].includes(scenario.set))&&(useMusic||compiled.shots.some(s=>s.musicBedVolume!==undefined));
   if(useMusic)keys.push('okeGas');
   if(useBed)keys.push('background');
   await Promise.all(keys.map(async key=>{
@@ -60,7 +60,7 @@ export async function loadStoryAudio(scenario,context,{rhythm=true,voices=true,f
   }
   const speech=voices?cues.map(c=>({start:c.start,end:c.start+clips[c.key].duration})):[];
   for(const track of [...tracks.filter(t=>t.kind),...musicTracks])track.volumePoints=duckMusic(track,speech);
-  if(rhythm&&['construction','development'].includes(scenario.set))tracks.push(...constructionSounds(compiled,context));
+  if(rhythm&&['construction','development','market','gang','warung','gandakan'].includes(scenario.set))tracks.push(...constructionSounds(compiled,context));
   return [...tracks,...musicTracks];
 }
 
@@ -94,7 +94,10 @@ function constructionSounds(compiled,context){
       const noise=seed/2147483648-1,t=i/rate;
       smooth=.88*smooth+.12*noise;
       let value=0;
+      if(kind==='message')value=.36*(Math.sin(t*2*Math.PI*(t<.065?760:1020))+.18*Math.sin(t*2*Math.PI*1520))*Math.exp(-t*12)*Math.min(t*100,1);
+      if(kind==='metal')value=(.43*Math.sin(t*2*Math.PI*1070)+.22*Math.sin(t*2*Math.PI*1621)+.10*noise)*Math.exp(-t*10);
       if(kind==='step')value=(.5*smooth+.14*Math.sin(t*2*Math.PI*95))*Math.exp(-t*30);
+      if(kind==='shutter')value=(noise-smooth)*.7*(Math.exp(-t*110)+(t>.083?.75*Math.exp(-(t-.083)*115):0));
       if(kind==='hammer')value=(.35*noise+.2*Math.sin(t*2*Math.PI*560))*Math.exp(-t*38);
       if(kind==='paper')value=(noise-smooth)*.18*Math.sin(Math.PI*t/duration)**2;
       if(kind==='scissors')value=(noise-smooth)*.5*Math.exp(-t*45);
@@ -111,6 +114,25 @@ function constructionSounds(compiled,context){
   };
   const add=(kind,offset,duration,volume)=>tracks.push({buffer:sound(kind,duration),offset,duration,volume,kind:'foley',foley:kind,fade:.01});
   for(const shot of compiled.shots){
+    if(compiled.scenario.set==='market'&&shot.id==='click')add('shutter',shot.start+.45,.24,.87);
+    if(compiled.scenario.set==='gandakan'){
+      const beat=shot.id.replace(/^r[45]-/,'');
+      if(beat==='15'||beat==='23')add('paper',shot.start+.38,.52,.62);
+      if(beat==='18')add('message',shot.start+.14,.28,.55);
+      if(['19','24','25'].includes(beat))add('engine',shot.start+.15,1.8,.36);
+    }
+    if(compiled.scenario.set==='warung'){
+      if(shot.id==='headline')add('message',shot.start+.12,.31,.80);
+      if(['order','serve'].includes(shot.id))for(const t of [.28,.74,1.22,1.72])add('hammer',shot.start+t,.15,.55);
+      if(['ladle','swap','dot'].includes(shot.id))add('metal',shot.start+.66,.44,.95);
+      if(shot.id==='macro')add('shutter',shot.start+.48,.24,1.03);
+      if(['receipt','pay'].includes(shot.id))add('paper',shot.start+.22,.6,1.13);
+    }
+    if(compiled.scenario.set==='gang'){
+      if(shot.caption)add('message',shot.start+.13,.29,1.248);
+      if(shot.id==='unbox'){add('paper',shot.start+.17,.72,1.968);add('metal',shot.start+1.05,.48,1.32);}
+      if(shot.id==='delivered')add('hammer',shot.start+.1,.19,1.128);
+    }
     const actors=Object.values(shot.actors);
     const walkers=actors.filter(a=>['Walk','Run','Carry'].includes(a.action)&&a.to&&a.visible!==false);
     // A group gets one restrained footstep layer, not twelve identical impacts.

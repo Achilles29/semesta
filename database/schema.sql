@@ -269,3 +269,74 @@ CREATE TABLE IF NOT EXISTS citizen_home_ledger (
   UNIQUE KEY uq_citizen_home_action (citizen_id,request_id),
   KEY idx_citizen_home_history (citizen_id,id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS citizen_market_orders (
+  citizen_id BIGINT UNSIGNED NOT NULL,
+  order_key VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  accepted_at DATETIME(6) NOT NULL,
+  collected_at DATETIME(6) DEFAULT NULL,
+  delivered_at DATETIME(6) DEFAULT NULL,
+  reward INT UNSIGNED NOT NULL,
+  PRIMARY KEY (citizen_id,order_key)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS citizen_economy (
+ citizen_id BIGINT UNSIGNED PRIMARY KEY,
+ cargo TINYINT UNSIGNED NOT NULL DEFAULT 0,
+ harvest_at DATETIME DEFAULT NULL,
+ ebike TINYINT UNSIGNED NOT NULL DEFAULT 0,
+ electric_selected TINYINT UNSIGNED NOT NULL DEFAULT 0,
+ awning TINYINT UNSIGNED NOT NULL DEFAULT 0,
+ installed_sign VARCHAR(32) NOT NULL DEFAULT ''
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS citizen_goods (
+ citizen_id BIGINT UNSIGNED NOT NULL,
+ item VARCHAR(40) NOT NULL,
+ quantity INT UNSIGNED NOT NULL,
+ PRIMARY KEY(citizen_id,item)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS citizen_flats (
+ unit_no SMALLINT UNSIGNED PRIMARY KEY,
+ owner_id BIGINT UNSIGNED DEFAULT NULL,
+ asking_price BIGINT UNSIGNED DEFAULT NULL,
+ revision INT UNSIGNED NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT IGNORE INTO citizen_flats(unit_no,asking_price) VALUES
+ (101,45000000),(102,45000000),(103,45000000),(104,45000000),
+ (201,55000000),(202,55000000),(203,55000000),(204,55000000);
+CREATE TABLE IF NOT EXISTS citizen_trade_receipts (
+ citizen_id BIGINT UNSIGNED NOT NULL,
+ request_key VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+ fingerprint CHAR(64) CHARACTER SET ascii NOT NULL,
+ description VARCHAR(140) NOT NULL,
+ amount BIGINT NOT NULL,
+ created_at DATETIME(6) NOT NULL,
+ PRIMARY KEY(citizen_id,request_key),
+ KEY trade_history(citizen_id,created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT IGNORE INTO citizen_flats (unit_no,asking_price) VALUES
+(101,45000000),
+(102,45000000),
+(103,45000000),
+(104,45000000),
+(201,65000000),
+(202,65000000),
+(203,65000000),
+(204,65000000);
+CREATE TABLE IF NOT EXISTS citizen_residences (
+ citizen_id BIGINT UNSIGNED PRIMARY KEY,
+ unit_no SMALLINT UNSIGNED NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT IGNORE INTO citizen_residences (citizen_id, unit_no)
+ SELECT owner_id, MIN(unit_no) FROM citizen_flats WHERE owner_id IS NOT NULL GROUP BY owner_id;
+CREATE TABLE IF NOT EXISTS citizen_stall_offers (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ seller_id BIGINT UNSIGNED NOT NULL,
+ item VARCHAR(40) NOT NULL,
+ price INT UNSIGNED NOT NULL,
+ status ENUM('open','sold','withdrawn') NOT NULL DEFAULT 'open',
+ buyer_id BIGINT UNSIGNED DEFAULT NULL,
+ created_at DATETIME(6) NOT NULL,
+ closed_at DATETIME(6) DEFAULT NULL,
+ KEY stall_board (status,id),
+ KEY seller_stock (seller_id,status,item),
+ KEY seller_posts (seller_id,created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

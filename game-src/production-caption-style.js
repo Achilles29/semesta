@@ -4,6 +4,11 @@ const cache=new WeakMap();
 /** Phrase groups use measured word boundaries, never estimated word spacing. */
 export function captionGroups(clip){
   if(cache.has(clip))return cache.get(clip);
+  if(clip.phrases){
+    const groups=clip.phrases.map(({text,start,end})=>({start,end,words:text.split(/\s+/).map(text=>({text}))}));
+    cache.set(clip,groups);
+    return groups;
+  }
   const words=[];
   for(let i=0;i<clip.words.length;i++){
     const word={...clip.words[i]};

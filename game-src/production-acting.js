@@ -32,7 +32,7 @@ export function createProductionActing(actor){
     // walked every garment, accessory and finger in all 49 crowd members.
     upper.updateWorldMatrix(false,true);
   }
-  return {apply({p,clip,local,speaking,sample,id,speaker,time}){
+  return {apply({p,clip,local,speaking,sample,id,speaker,time,nativeSeat}){
     const fade=smooth(p.elapsed/.45)*smooth((sample.shot.duration-p.elapsed)/.45);
     const active=Boolean(clip&&speaking&&local>=0&&local<clip.duration);
     const accent=active?speechAccent(clip,local):0;
@@ -105,7 +105,7 @@ export function createProductionActing(actor){
         figure.userData.handController?.update({pose:'relaxed',intensity:.75});
       }
     }
-    if(['Protest','Measure','Build','Paint','Carry','Operate','CutRibbon','Applaud','Sit'].includes(p.action)){
+    if(['Protest','Measure','Build','Paint','Carry','Operate','CutRibbon','Applaud','Sit'].includes(p.action) && !(nativeSeat && ['Sit','Operate'].includes(p.action))){
       const t=p.actionElapsed??p.elapsed,span=p.actionDuration??sample.shot.duration;
       const weight=smooth(t/.28)*smooth((span-t)/.25);
       const stature=(figure.userData.profile?.height||1.78)/1.78;

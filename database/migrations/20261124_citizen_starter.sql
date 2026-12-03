@@ -10,5 +10,5 @@ CREATE TABLE IF NOT EXISTS citizen_starter_grants (
   home_id VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   granted_at DATETIME(6) NOT NULL,
   UNIQUE KEY uq_starter_home (home_id),
-  CONSTRAINT chk_starter_amount CHECK (coins_granted = 1000)
+  CONSTRAINT chk_starter_amount CHECK (coins_granted IN (1000,100000000))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

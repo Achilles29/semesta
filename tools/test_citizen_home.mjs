@@ -35,7 +35,7 @@ const fetchImpl=async(url,options={})=>{
     switch(body.action){
       case 'accept_delivery':assert.equal(server.mission.status,'not_started');server.mission.status='carrying';server.mission.acceptedAt=clock;break;
       case 'deliver':assert.equal(server.mission.status,'carrying');assert.ok(clock-server.mission.acceptedAt>=2000);server.mission.status='completed';server.mission.completedAt=clock;server.home.unlocked=true;server.inventory.welcomePlant=1;giftCount++;break;
-      case 'enter_home':assert.equal(server.home.unlocked,true);server.home.inside=true;break;
+      case 'enter_home':assert.ok(server.home.unlocked||server.mission.status==='carrying');server.home.inside=true;break;
       case 'leave_home':server.home.inside=false;break;
       case 'place_decoration':assert.equal(server.home.inside,true);assert.equal(body.slotId,HOME_LAYOUT.slotId);assert.equal(server.inventory.welcomePlant,1);server.inventory.welcomePlant=0;server.home.decorationPlaced=true;break;
       case 'remove_decoration':assert.equal(server.home.inside,true);assert.equal(body.slotId,HOME_LAYOUT.slotId);assert.equal(server.home.decorationPlaced,true);server.inventory.welcomePlant=1;server.home.decorationPlaced=false;break;
@@ -56,9 +56,11 @@ beforeMove=false;position={x:9,y:0,z:6};activity.tick(clock+200);activity.consum
 assert.equal(activity.wantsInteraction(),false,'The next action moves to the lodge, not the previous NPC');
 position={...HOME_LAYOUT.entrance,y:0};activity.tick(clock+400);assert.equal(action().disabled,true,'A visible journey countdown cannot finish early');
 clock+=2100;activity.tick(clock);assert.equal(action().disabled,false);
-failAfterCommit=true;action().click();await flush();assert.equal(giftCount,1);assert.equal(activity.opportunity().action,'deliver','A lost response does not optimistically award or unlock');
-const deliveryId=commands.at(-1).requestId;action().click();await flush();assert.equal(commands.at(-1).requestId,deliveryId);assert.equal(giftCount,1);assert.equal(activity.opportunity().action,'enter_home');
-action().click();await flush();assert.equal(activity.isInside(),true);assert.ok(ui.classList.contains('citizen-home-interior'));assert.equal(roomCreates,1);assert.deepEqual(interiorChanges,[true]);assert.equal(exit().hidden,false);assert.equal(action().hidden,true);
+action().click();await flush();assert.equal(activity.isInside(),true);
+assert.equal(giftCount,0);assert.equal(slot().textContent,'Serahkan paket');
+failAfterCommit=true;slot().click();await flush();assert.equal(giftCount,1);const deliveryId=commands.at(-1).requestId;
+slot().click();await flush();assert.equal(commands.at(-1).requestId,deliveryId);assert.equal(giftCount,1);
+assert.ok(ui.classList.contains('citizen-home-interior'));assert.equal(roomCreates,1);assert.deepEqual(interiorChanges,[true]);assert.equal(exit().hidden,false);assert.equal(action().hidden,true);
 const presenceCalls=orders.filter(item=>item==='presence').length;
 failAfterCommit=true;slot().click();await flush();assert.equal(server.home.decorationPlaced,true);assert.equal(roomRenderStates.at(-1).decorationPlaced,false,'Plant is not drawn until acknowledged');
 const plantId=commands.at(-1).requestId;slot().click();await flush();assert.equal(commands.at(-1).requestId,plantId);assert.equal(roomRenderStates.at(-1).decorationPlaced,true);assert.equal(slot().textContent,'Ambil tanaman');

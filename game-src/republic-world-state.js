@@ -23,7 +23,16 @@ export function publicWorldSnapshot(value){
     if(!f||typeof f.id!=='string'||!f.id||facilityIds.has(f.id)||typeof f.city!=='string'||!['built','planned'].includes(f.status))throw new Error('Status fasilitas server tidak valid.');
     facilityIds.add(f.id);return {id:f.id,city:f.city,status:f.status};
   });
-  return freeze({world:{id:w.id,phase:w.phase,version:w.version,publishedAt:w.publishedAt||null},projects,facilities});
+  const starterPlots=(value.starterPlots||[]).map(p=>{
+    if(!point(p)||!Number.isSafeInteger(p.number)||p.number<1)throw Error('Petak rumah subsidi tidak valid.');
+    return {number:p.number,x:p.x,z:p.z,front:p.front===-1?-1:1,username:String(p.username||''),...(p.awning?{awning:true}:{}),...(p.sign?{sign:String(p.sign)}:{})};
+  });
+  const placements={};
+  for(const [id,p] of Object.entries(value.placements||{})){
+    if(!point(p)||![-1,1].includes(p.front))throw Error('Posisi aset dunia tidak valid.');
+    placements[id]={x:p.x,z:p.z,front:p.front};
+  }
+  return freeze({placements,cityActivity:value.cityActivity||null,starterPlots,world:{id:w.id,phase:w.phase,version:w.version,publishedAt:w.publishedAt||null},projects,facilities});
 }
 
 export function createWorldStateStore({onChange=()=>{}}={}){
@@ -35,7 +44,7 @@ export function createWorldStateStore({onChange=()=>{}}={}){
     const projects=next.projects.map(p=>prior.get(p.id)?.version>p.version?prior.get(p.id):p);
     // A delayed response cannot erase already observed projects at the same version.
     if(snapshot&&next.world.version===snapshot.world.version)for(const p of snapshot.projects)if(!projects.some(item=>item.id===p.id))projects.push(p);
-    const merged=freeze({world:next.world,projects,facilities:next.facilities});
+    const merged=freeze({placements:next.placements,cityActivity:next.cityActivity||snapshot?.cityActivity||null,world:next.world,projects,facilities:next.facilities,starterPlots:value.starterPlots?next.starterPlots:snapshot?.starterPlots||[]});
     if(JSON.stringify(merged)===JSON.stringify(snapshot))return snapshot;
     snapshot=merged;onChange(snapshot);return snapshot;
   }};

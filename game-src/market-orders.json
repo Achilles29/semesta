@@ -1,0 +1,5 @@
+{
+  "sayur-warung": {"title":"Sayur segar untuk warung","customer":"Bu Ida","pickup":"agro","destination":"sembako","item":"sayur","goods":{"pupuk":"Sekantong pupuk","sayur":"Peti sayur segar","benih":"Benih cabai"},"reward":35000,"thanks":"Pas sekali, sayurnya masih segar. Warung bisa buka lapak!"},
+  "cat-sekolah": {"title":"Cat biru untuk papan sekolah","customer":"Mira","pickup":"bengkel","destination":"sekolah","item":"cat-biru","goods":{"cat-biru":"Cat biru","cat-putih":"Cat putih","kuas":"Kuas lebar"},"reward":50000,"thanks":"Biru sesuai pesanan. Papan perpustakaan akhirnya bisa dicat."},
+  "rompi-stadion": {"title":"Rompi latihan untuk stadion","customer":"Ayu","pickup":"gudang","destination":"stadion","item":"rompi","goods":{"bola":"Bola latihan","peluit":"Peluit logam","rompi":"Rompi latihan"},"reward":65000,"thanks":"Satu tim sudah menunggu. Sekarang kami bisa mulai latihan!"}
+}

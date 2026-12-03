@@ -24,7 +24,7 @@ export function createNatureInstances(points){
   return {root,colliders,dispose(){root.removeFromParent();for(const m of meshes)m.dispose();resources.forEach(r=>r.dispose());}};
 }
 
-export function createRepublicNature({parent,heightAt=terrainHeight}={}){
+export function createRepublicNature({parent,heightAt=terrainHeight,parks=REPUBLIC_PARKS,reservedPoint}={}){
   const root=new THREE.Group();root.name='RepublicRiverAndParks';parent?.add(root);const resources=[],colliders=[];
   const mat=new THREE.MeshStandardMaterial({color:P.water,roughness:.3,metalness:.12,side:THREE.DoubleSide});resources.push(mat);
   const vertices=[],indices=[];
@@ -35,11 +35,11 @@ export function createRepublicNature({parent,heightAt=terrainHeight}={}){
   for(let i=1;i<R.points.length;i++){const a=R.points[i-1],b=R.points[i],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/8);for(let j=0;j<=n;j++)colliders.push({x:a[0]+(b[0]-a[0])*j/n,z:a[1]+(b[1]-a[1])*j/n,radius:10,maxY:100});}
   for(let k=0;k<36;k++)colliders.push({x:L.x+Math.cos(k*Math.PI/18)*L.rx*.92,z:L.z+Math.sin(k*Math.PI/18)*L.rz*.92,radius:9,maxY:100});
   const points=[];
-  for(const park of REPUBLIC_PARKS)for(let i=0;i<24;i++){const a=i*2.399,r=park.radius*(.35+.6*hashWorld(i,31,9)),x=park.x+Math.sin(a)*r,z=park.z+Math.cos(a)*r;points.push({x,z,h:heightAt(x,z),type:i%4===0?0:3,scale:.7+hashWorld(i,7,4)*.4});}
+  for(const park of parks)for(let i=0;i<24;i++){const a=i*2.399,r=park.radius*(.35+.6*hashWorld(i,31,9)),x=park.x+Math.sin(a)*r,z=park.z+Math.cos(a)*r;points.push({x,z,h:heightAt(x,z),type:i%4===0?0:3,scale:.7+hashWorld(i,7,4)*.4});}
   for(let i=0;i<95;i++){const z=-320+i*8,x=-340+Math.sin(i*.3)*25;if(waterDistance(x,z)<15||isReservedGround(x,z))continue;points.push({x,z,h:heightAt(x,z),type:i%3,scale:.8+hashWorld(i,11,2)*.5});}
   for(const x of [-125,220])for(let i=0;i<12;i++){const z=115+i*24;if(isReservedGround(x,z)||waterDistance(x,z)<20)continue;points.push({x,z,h:heightAt(x,z),type:i%4===0?0:1,scale:.9});}
   for(let i=0;i<11;i++){const x=113,z=-95+i*16;if(!isReservedGround(x,z))points.push({x,z,h:heightAt(x,z),type:1,scale:.9});}
-  const grove=createNatureInstances(points);root.add(grove.root);colliders.push(...grove.colliders);
+  const grove=createNatureInstances(reservedPoint?points.filter(p=>!reservedPoint(p.x,p.z)):points);root.add(grove.root);colliders.push(...grove.colliders);
   for(let i=colliders.length-1;i>=0;i--){const c=colliders[i],r=regionalRoadDistance(c.x,c.z);if(r.distance<r.width/2+(c.radius||0)+3)colliders.splice(i,1);}
   return {root,colliders,dispose(){grove.dispose();resources.forEach(r=>r.dispose());root.removeFromParent();}};
 }

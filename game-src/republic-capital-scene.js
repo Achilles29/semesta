@@ -3,7 +3,7 @@ import {createRepublicNature,createNatureInstances} from './republic-nature.js';
 import * as THREE from 'three';
 import {createRepublicCivicCenter} from './republic-civic-center.js';
 import {republicGeometry} from './republic-geometry.js';
-import {CAPITAL_LAYOUT,WORLD_DESTINATIONS,REGIONAL_LAYOUT,WORLD_DISTRICTS,WORLD_ROUTES,normalizeWorldPhase,terrainHeight,shoreDistance,terrainChunkKeys,hashWorld,isReservedGround} from './republic-world-layout.js';
+import {CAPITAL_LAYOUT,WORLD_DESTINATIONS,REGIONAL_LAYOUT,WORLD_DISTRICTS,WORLD_ROUTES,normalizeWorldPhase,terrainHeight,publicTerrainHeight,shoreDistance,terrainChunkKeys,hashWorld,isReservedGround} from './republic-world-layout.js';
 
 function resourceSets(options){return {geometries:options.geometries||options.resources?.geometries||new Set(),materials:options.materials||options.resources?.materials||new Set(),textures:options.textures||options.resources?.textures||new Set()};}
 function terrainGeometry(x0,z0,size,segments,city,lower=0,hole=null,heightAt=terrainHeight){
@@ -42,7 +42,7 @@ export function createCapitalContext(options={}){
   const sign=(...args)=>{const object=g.sign(...args);for(const mat of Array.isArray(object.material)?object.material:[object.material])if(mat.map)mat.color.set('#ffffff');return object;};
   const ocean=box(root,'RepublicSea',P.deepWater,[0,-1.3,0],[50000,.25,50000],{roughness:.38});ocean.castShadow=false;
   const landscape=terrainGeometry(0,0,5600,280,city,.55,!includeCore?{minX:-35,maxX:35,minZ:-30,maxZ:30}:null,options.heightAt||terrainHeight),terrain=g.mesh(root,'RepublicLandform',landscape,g.material('#ffffff',{vertexColors:true}),[0,0,0]);terrain.castShadow=false;terrain.userData.backgroundTerrain=true;
-  const nature=createRepublicNature({parent:root,heightAt:options.heightAt||terrainHeight});colliders.push(...nature.colliders);nature.root.traverse(o=>{if(o.isMesh){geometries.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])materials.add(m);}});
+  const nature=createRepublicNature({parent:root,heightAt:options.heightAt||terrainHeight,parks:options.parks,reservedPoint:options.reservedPoint});colliders.push(...nature.colliders);nature.root.traverse(o=>{if(o.isMesh){geometries.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])materials.add(m);}});
   // Clip distant terrain beneath resident chunks instead of coplanar overlap.
   const detailBounds={value:new THREE.Vector4(1,1,-1,-1)};
   terrain.material.onBeforeCompile=shader=>{shader.uniforms.detailBounds=detailBounds;shader.vertexShader='varying vec2 terrainXZ;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nterrainXZ=(modelMatrix*vec4(position,1.0)).xz;');shader.fragmentShader='uniform vec4 detailBounds; varying vec2 terrainXZ;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(terrainXZ.x>=detailBounds.x && terrainXZ.y>=detailBounds.y && terrainXZ.x<detailBounds.z && terrainXZ.y<detailBounds.w) discard;');};
@@ -110,7 +110,7 @@ export function createCapitalContext(options={}){
     const vertices=[],indices=[],half=route.width/2;
     for(let part=1;part<route.points.length;part++){
       const a=route.points[part-1],b=route.points[part],dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz),steps=Math.ceil(length/4),nx=dz/length*half,nz=-dx/length*half,offset=vertices.length/3;
-      for(let i=0;i<=steps;i++)for(const side of [-1,1]){const x=a[0]+dx*i/steps+side*nx,z=a[1]+dz*i/steps+side*nz;vertices.push(x,terrainHeight(x,z)+route.elevation,z);}
+      for(let i=0;i<=steps;i++)for(const side of [-1,1]){const x=a[0]+dx*i/steps+side*nx,z=a[1]+dz*i/steps+side*nz;vertices.push(x,(options.heightAt||terrainHeight)(x,z)+route.elevation,z);}
       for(let i=0;i<steps;i++){const n=offset+i*2;indices.push(n,n+2,n+1,n+1,n+2,n+3);}
     }
     const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geometry.setIndex(indices);geometry.computeVertexNormals();
@@ -157,20 +157,29 @@ export const buildCapitalContext=createCapitalContext;
 
 /** Bounded residency: the countryside is streamed, not a huge set of live meshes.
  * Geometry evicted here is owned by the chunk, never by avatar/shared resources. */
-export function createRepublicTerrainStream({parent,city='jakarta',radius=2,size=64,reservedBounds=[]}={}){
+export function createRepublicTerrainStream({parent,city='jakarta',radius=2,size=64,reservedBounds=[],reservedPoint=()=>false}={}){
   const root=new THREE.Group();root.name='RepublicStreamedTerrain';parent?.add(root);
-  const terrainMaterial=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:1});
+  // A seamless grass detail tile, repeated in metres rather than stretched across each chunk.
+  const side=128,grain=new Uint8Array(side*side*4);
+  for(let i=0;i<side*side;i++){
+    const x=i%side,z=Math.floor(i/side),noise=hashWorld(x,z,19);
+    const fleck=188+Math.floor(noise*49)+(hashWorld(x>>1,z>>2,43)>.74?16:0);
+    grain.set([fleck,Math.min(255,fleck+4),fleck-8,255],i*4);
+  }
+  const tile=new THREE.DataTexture(grain,side,side);tile.wrapS=tile.wrapT=THREE.RepeatWrapping;
+  tile.repeat.set(size/3,size/3);tile.generateMipmaps=true;tile.minFilter=THREE.LinearMipmapLinearFilter;tile.magFilter=THREE.LinearFilter;tile.anisotropy=4;tile.needsUpdate=true;
+  const terrainMaterial=new THREE.MeshStandardMaterial({color:0xffffff,map:tile,vertexColors:true,roughness:1});
   const trunkGeometry=new THREE.CylinderGeometry(.17,.24,2.8,7),crownGeometry=new THREE.IcosahedronGeometry(1.6,1),rockGeometry=new THREE.IcosahedronGeometry(.65,0);
   const trunkMaterial=new THREE.MeshStandardMaterial({color:'#77664d',roughness:1}),crownMaterial=new THREE.MeshStandardMaterial({color:'#668854',roughness:1}),rockMaterial=new THREE.MeshStandardMaterial({color:'#9b9d87',roughness:1});
   const chunks=new Map(),colliders=[],dummy=new THREE.Object3D();let current='',disposed=false;
   function createChunk(key){
     const [cx,cz]=key.split(',').map(Number),x0=(cx+.5)*size,z0=(cz+.5)*size,group=new THREE.Group();group.name='TerrainChunk_'+key;
-    const geometry=terrainGeometry(x0,z0,size,12,city),mesh=new THREE.Mesh(geometry,terrainMaterial);mesh.position.set(x0,0,z0);mesh.receiveShadow=true;group.add(mesh);
+    const geometry=terrainGeometry(x0,z0,size,12,city,0,null,publicTerrainHeight),mesh=new THREE.Mesh(geometry,terrainMaterial);mesh.position.set(x0,0,z0);mesh.receiveShadow=true;group.add(mesh);
     const trees=[],rocks=[];
     const inForest=WORLD_DISTRICTS.some(d=>d.kind==='forest'&&Math.abs(x0-d.rect.x)<d.rect.width/2+size&&Math.abs(z0-d.rect.z)<d.rect.depth/2+size);
     for(let i=0;i<(inForest?70:22);i++){
-      const x=cx*size+hashWorld(cx*23+i,cz,21)*size,z=cz*size+hashWorld(cx,cz*31+i,37)*size,h=terrainHeight(x,z,city);
-      if(h<.35&&Math.hypot(x,z)>580||isReservedGround(x,z,city)||reservedBounds.some(r=>x>=r.minX&&x<=r.maxX&&z>=r.minZ&&z<=r.maxZ))continue;
+      const x=cx*size+hashWorld(cx*23+i,cz,21)*size,z=cz*size+hashWorld(cx,cz*31+i,37)*size,h=publicTerrainHeight(x,z,city);
+      if(h<.35&&Math.hypot(x,z)>580||isReservedGround(x,z,city)||reservedPoint(x,z)||reservedBounds.some(r=>x>=r.minX&&x<=r.maxX&&z>=r.minZ&&z<=r.maxZ))continue;
       const scale=.75+hashWorld(cx+i,cz-i,13)*.55;if(i%4===0)rocks.push({x,z,h,scale});else trees.push({x,z,h,scale,type:i%4});
     }
     const grove=createNatureInstances(trees);group.add(grove.root);const stones=new THREE.InstancedMesh(rockGeometry,rockMaterial,rocks.length);stones.name='StreamedRocks';
@@ -185,5 +194,9 @@ export function createRepublicTerrainStream({parent,city='jakarta',radius=2,size
     for(const id of wanted)if(!chunks.has(id))chunks.set(id,createChunk(id));
     colliders.length=0;for(const chunk of chunks.values())colliders.push(...chunk.colliders);return true;
   }
-  return {root,chunks,colliders,update,get bounds(){const [cx,cz]=current.split(',').map(Number);return {minX:(cx-radius)*size,minZ:(cz-radius)*size,maxX:(cx+radius+1)*size,maxZ:(cz+radius+1)*size};},get count(){return chunks.size;},dispose(){if(disposed)return;disposed=true;for(const c of chunks.values()){c.geometry.dispose();c.grove.dispose();}chunks.clear();colliders.length=0;root.removeFromParent();for(const r of [terrainMaterial,trunkGeometry,crownGeometry,rockGeometry,trunkMaterial,crownMaterial,rockMaterial])r.dispose();}};
+  function invalidate(){
+    current='';for(const c of chunks.values()){c.group.removeFromParent();c.geometry.dispose();c.grove.dispose();}
+    chunks.clear();colliders.length=0;
+  }
+  return {root,chunks,colliders,update,invalidate,get bounds(){const [cx,cz]=current.split(',').map(Number);return {minX:(cx-radius)*size,minZ:(cz-radius)*size,maxX:(cx+radius+1)*size,maxZ:(cz+radius+1)*size};},get count(){return chunks.size;},dispose(){if(disposed)return;disposed=true;for(const c of chunks.values()){c.geometry.dispose();c.grove.dispose();}chunks.clear();colliders.length=0;root.removeFromParent();for(const r of [tile,terrainMaterial,trunkGeometry,crownGeometry,rockGeometry,trunkMaterial,crownMaterial,rockMaterial])r.dispose();}};
 }

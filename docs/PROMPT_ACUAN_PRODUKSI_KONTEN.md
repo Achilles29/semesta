@@ -16,6 +16,8 @@ Dokumen ini adalah pegangan untuk menulis, menyutradarai, membuat, dan meninjau 
 >
 > Sebelum menganggap episode selesai, tonton MP4 penuh dan dengarkan mix penuh pada perangkat sasaran. Catat masalah framing, gerak, artikulasi, tempo komedi, subtitle, dan transisi; revisi berdasarkan hasil itu. Jangan menyebut hasil final bila tahap pemeriksaan tersebut belum dilakukan.
 
+Ketika memakai ulang pemeran, cocokkan ID suara dan dengarkan contoh dari episode sebelumnya. Bila kalimat baru belum tersedia, pilih take yang maknanya tepat atau tulis balasannya sebagai pesan yang benar-benar dibaca di adegan. Beri ruang pada reaksi dan potong jeda antarbaris yang tidak mengubah makna. Untuk adegan duduk, mulai dari klip duduk asli rig. Periksa dari samping apakah pinggul bertemu bangku, telapak kaki mencapai lantai, dan tangan tetap dekat pangkuan sampai ada benda yang perlu dipegang.
+
 ## Masukan yang harus ditetapkan sebelum produksi
 
 Isi brief episode berikut. Bila suatu keputusan belum ada, tulis `belum diputuskan`; jangan mengarangnya sebagai keputusan warga.
@@ -125,6 +127,10 @@ Contoh pengembangan **Day 1** untuk menilai arah kamera, bukan perintah mengubah
 - Mix yang sama dipakai untuk pratinjau dan ekspor. Backsound harus benar-benar terdengar pada keduanya. Dengarkan awal/akhir musik, peralihan suara, pelafalan, tawa dan ekor ujaran; dialog jelas, musik tetap terasa, efek tidak menutup ujaran dan audio tidak pecah/terpotong. Musik vokal diturunkan/dihentikan ketika penjelasan game dimulai. Level akhir ditentukan dari hasil dengar, bukan angka volume semata.
 - Pertahankan template seri aktif: gradasi merah transparan di atas/bawah, label Day dan Republik Wkwkwk putih, teks utama singkat, subtitle frasa pendek pada bidang gelap, label pembicara kecil, dan sorotan kata sesuai timestamp. Jangan menghidupkan kembali bingkai emas/samping dari pratinjau lama tanpa keputusan desain baru.
 - Pastikan teks tidak menutupi wajah, tangan yang beraksi, gitar, hewan, atau objek utama. Subtitle mengikuti ujaran; teks utama memberi konteks atau punchline dan tidak mengulang semua kalimat.
+
+## Arahan visual Day 4
+
+Untuk Day 4, pilih headline Indonesia yang bisa ditelusuri ke sumber dan tanggal. Cantumkan waktu dan cakupan saat mengutip harga. Tunjukkan akibatnya pada tindakan tokoh Jakartawa. Pakai warna terang dan Barlow Condensed Black, watermark IG **@republikwkwkwk** di kanan atas, serta tautan aplikasi dan medsos di caption unggahan. Akhiri dengan tindakan yang menyelesaikan masalah warga di adegan tersebut. [Contoh episode](script/004-day-4-satu-orang-satu-sendok.md)
 
 ## Arahan khusus revisi Day 3 R3
 

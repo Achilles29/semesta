@@ -75,6 +75,7 @@ for(const {x,z} of [...CAPITAL_LAYOUT.housingPlots,CAPITAL_LAYOUT.stage,CAPITAL_
 }
 let opened=0,openedMode;const mini=mountRepublicMinimap(host('mini'),{onOpen:mode=>{opened++;openedMode=mode;}});mini.update({position:{x:4,z:-7},yaw:1,waypoint:{x:38,z:3,label:'Wisma Warga'}});assert.equal(host('mini').querySelector('.rm-waypoint-dot').hidden,false,'Carried package marks the Wisma entrance on the minimap');mini.update({waypoint:null});assert.equal(host('mini').querySelector('.rm-waypoint-dot').hidden,true,'Delivery marker clears with the task');
 const marker=host('mini').querySelector('.rm-player-dot'),p=projectWorldPoint(4,-7);assert.equal(Number.parseFloat(marker.style.left),p.x);assert.equal(Number.parseFloat(marker.style.top),p.y);
+assert.equal(marker.style.transform,`translate(-50%,-50%) rotate(${Math.PI-1}rad)`,'North-up minimap points along the avatar heading');
 host('mini').querySelector('button').click();assert.equal(opened,1);assert.equal(openedMode,'city');
 const project={id:'jakartawa-home-01',name:'Rumah contoh P01',plotId:'P01',city:'jakarta',depot:{x:22,z:-10},status:'active',required:12,delivered:7,installed:5};
 plan.update({city:'jakarta',projects:[project]});mini.update({projects:[project]});

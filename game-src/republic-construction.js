@@ -1,3 +1,4 @@
+import {waypointBearing} from './republic-bearings.js';
 import {createConstructionGeometry} from './republic-construction-geometry.js';
 import {createConstructionCarryPose} from './republic-construction-pose.js';
 import {getSharedWorldSnapshot,applySharedWorldSnapshot,WORLD_STATE_EVENT} from './republic-world-state.js';
@@ -26,7 +27,7 @@ export function constructionOpportunity({project,player,position,now=Date.now()}
 }
 
 /** Shared construction UI. Mount does not create a second public polling loop. */
-export function mountConstruction({scene,ui,canvas,getPosition,getCitizen,getYaw=()=>0,beforeAction=async()=>{},apiUrl,events,fetchImpl=globalThis.fetch,now=Date.now}={}){
+export function mountConstruction({scene,ui,canvas,getPosition,getCitizen,getYaw=()=>0,getCameraYaw=getYaw,beforeAction=async()=>{},apiUrl,events,fetchImpl=globalThis.fetch,now=Date.now}={}){
   const abort=new AbortController(),signal=abort.signal,external=events?.signal||events;
   const geometry=createConstructionGeometry({scene});
   let disposed=false,privateAbort=null,identity=Number(getCitizen?.()?.id)||0,epoch=0,loading=false,busy=false,player=null,csrfToken='',snapshot={projects:[]},error='',notice='',retryRequest=null,clockOffset=0,autoFinish=false,lastRender=-Infinity,posedActor=null,carryPose=null;
@@ -93,7 +94,7 @@ export function mountConstruction({scene,ui,canvas,getPosition,getCitizen,getYaw
     $('[data-step]').textContent=work.label;$('[data-instruction]').textContent=work.description;
     const meters=distance(position,work.target),near=meters<=work.radius;
     $('[data-distance]').textContent=work.step==='complete'?'Rumah contoh milik proyek bersama':`${work.step==='pickup'?'Depot bahan':'Titik kerja'} · ${Number.isFinite(meters)?Math.ceil(meters):'—'} m${near?' · sudah dekat':''}`;
-    const angle=position?Math.atan2(work.target.x-position.x,work.target.z-position.z)-getYaw():0;$('[data-direction]').style.transform=`rotate(${angle}rad)`;
+    const angle=position?waypointBearing(position,work.target,getCameraYaw()):0;$('[data-direction]').style.transform=`rotate(${angle}rad)`;
     $('[data-kit]').textContent=player?.inventory?.constructionKit?'Bawaan: 1 kit':'Bawaan: kosong';$('[data-xp]').textContent=identity?`Kemampuan bangun: ${Number(player?.constructionXp)||0} XP`:'Masuk untuk berkontribusi';
     const assembling=work.step==='assembly';$('[data-assembly]').hidden=!assembling;$('[data-assembly]').value=assembling?Math.max(0,2-work.remaining/1000):0;
     $('[data-notice]').textContent=error||notice;$('[data-notice]').classList.toggle('is-error',!!error);$('[data-refresh]').hidden=!error||!identity;

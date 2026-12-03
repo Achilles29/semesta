@@ -28,8 +28,8 @@ assert.equal(scenario.shots.filter(s=>s.speeches?.some(c=>STORY_CLIPS[c.key].spe
 assert.equal(scenario.shots[0].id,'I00');assert.equal(scenario.shots[0].frame.motion.type,'descent');
 for(const s of scenario.shots.filter(s=>s.id==='D01'||s.id==='D04')){const id=s.id==='D01'?'climenzo':'eqa',a=s.actors[id];assert.ok(Math.cos(a.yaw)<0,'Citizen faces the stage');}
 assert.equal(scenario.worldPhaseOnComplete,undefined);
-assert.equal(resolveProductionDraft(null).episode,'day3');
-assert.deepEqual(resolveProductionDraft(oldDay3),scenario,'Pristine four-minute draft upgrades to R3');
+assert.equal(resolveProductionDraft(null).episode,'day4');
+assert.deepEqual(resolveProductionDraft(oldDay3,{preferredEpisode:'day3'}),scenario,'Pristine four-minute draft upgrades to R3');
 const authoredOld=structuredClone(oldDay3);authoredOld.title='My old cut';
 assert.equal(resolveProductionDraft(authoredOld).shots.length,42,'Authored old cut remains editable');
 assert.equal(resolveProductionDraft(day2Scenario(),{preferredEpisode:'day2'}).episode,'day2');

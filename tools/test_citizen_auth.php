@@ -16,7 +16,7 @@ class AuthRepo {
     function create_citizen($r){$this->row=$r+array('id'=>9,'is_active'=>1);return 9;}
     function get_citizen_profile($id){$r=$this->row;unset($r['password_hash']);return $r;}
     function update_citizen($id,$r){$this->row=array_replace($this->row,$r);return TRUE;}
-    function get_app_setting($k,$d){return $this->required;}
+    function get_app_setting($k,$d=NULL){return $k==='require_email_verification'?$this->required:$d;}
 }
 class AuthLoad { public $view=NULL; function helper($n){} function view($name,$data){$this->view=$data;return $data;} }
 class AuthInput { public $query=array(); function get($k,...$args){return $this->query[$k]??NULL;} }
@@ -67,3 +67,114 @@ invoke_auth($v,'verify_email');check_auth($v->semesta->row['email_verified']===1
 invoke_auth($v,'verify_email');check_auth($v->output->status===400,'Email token replay succeeded');
 echo "PASS offline auth: registration, email login, password rejection, verification gate, required profile, duplicate identity, unavailable mail, resend cooldown, malformed input, inactive account.\n";
 echo "PASS offline OAuth: random state, matching callback URI, state mismatch/expiry/cancellation; email verification consumes token and rejects replay. No provider requests.\n";
+
+// Exercise the settings controller with the real encryption library and a disposable settings store.
+define('APPPATH', FCPATH.'application/');
+define('MB_ENABLED', extension_loaded('mbstring'));
+require FCPATH.'system/libraries/Encryption.php';
+function is_php($version) { return version_compare(PHP_VERSION, $version, '>='); }
+function log_message($level, $message) {}
+class SettingsRepo extends AuthRepo {
+    public $settings = array();
+    function replace_app_setting($key, $previous, $value) {
+        if (($this->settings[$key] ?? NULL) !== $previous) return 0;
+        $this->settings[$key] = $value;
+        return 1;
+    }
+    function get_app_setting($key, $default=NULL) { return $this->settings[$key] ?? $default; }
+    function set_app_setting($key, $value) { $this->settings[$key] = $value; return TRUE; }
+}
+class SettingsConfig extends AuthConfig {
+    public $key;
+    function item(...$args) { return $this->key; }
+}
+class SettingsLoad extends AuthLoad {
+    function library($name) {}
+}
+function settings_request($api, $method, $payload=NULL) {
+    $api->output = new AuthOutput();
+    $fn = new ReflectionMethod('Api','mail_settings');
+    $fn->setAccessible(TRUE);
+    $fn->invoke($api, $method, $payload);
+    return json_decode($api->output->body, TRUE);
+}
+foreach (array('SEMESTA_GOOGLE_CLIENT_ID','SEMESTA_GOOGLE_CLIENT_SECRET','SEMESTA_SMTP_PORT','SEMESTA_SMTP_CRYPTO','SEMESTA_MAIL_FROM_NAME') as $key) putenv($key.'=');
+$api = api_fixture();
+$api->semesta = new SettingsRepo();
+$api->config = new SettingsConfig();
+$api->config->key = bin2hex(random_bytes(32));
+$api->load = new SettingsLoad();
+$api->encryption = new CI_Encryption(array('key'=>$api->config->key));
+settings_request($api,'GET');
+check_auth($api->output->status === 401, 'Guest could read provider settings');
+$api->session->set_userdata('semesta_admin',TRUE);
+$initial = settings_request($api,'GET');
+$gate = array('csrfToken'=>$initial['csrfToken'],'section'=>'verification','requireEmailVerification'=>TRUE);
+settings_request($api,'POST',$gate);
+check_auth($api->output->status === 422, 'Verification enabled before SMTP was configured');
+$google = array('section'=>'google','fields'=>array('client_id'=>'fixture.apps.googleusercontent.com','client_secret'=>'fixture-oauth-private'));
+settings_request($api,'POST',$google);
+check_auth($api->output->status === 403 && !$api->semesta->settings, 'Missing CSRF accepted');
+$google['revision'] = $initial['revision']['google'];
+$google['csrfToken'] = $initial['csrfToken'];
+$after = settings_request($api,'POST',$google);
+check_auth($after['googleSsoConfigured'] && $after['googleHasSecret'] && !isset($after['google']['client_secret']), 'Google status invalid');
+check_auth(strpos($api->output->body,'fixture-oauth-private') === FALSE, 'Google secret returned');
+$mail = array('section'=>'smtp','revision'=>$initial['revision']['smtp'],'csrfToken'=>$initial['csrfToken'],'fields'=>array('host'=>'smtp.example.invalid','port'=>'587','crypto'=>'tls','username'=>'sample','password'=>'fixture-mail-private','from'=>'mail@example.invalid','from_name'=>'Republik'));
+$after = settings_request($api,'POST',$mail);
+check_auth($after['smtpConfigured'] && $after['googleSsoConfigured'] && !$after['requireEmailVerification'], 'Provider save changed other settings');
+$stored = $api->semesta->settings['auth_provider_smtp'];
+check_auth(strpos($stored,'fixture-mail-private') === FALSE && strpos($api->output->body,'fixture-mail-private') === FALSE, 'Plaintext mail secret exposed');
+settings_request($api,'POST',$mail);
+check_auth($api->output->status === 409, 'Stale provider edit overwrote a newer configuration');
+$mail['revision'] = $after['revision']['smtp'];
+$mail['fields']['password'] = '';
+$mail['fields']['from_name'] = 'Republik Warga';
+$after = settings_request($api,'POST',$mail);
+$roundtrip = json_decode($api->encryption->decrypt($api->semesta->settings['auth_provider_smtp']),TRUE);
+check_auth($roundtrip['password'] === 'fixture-mail-private' && $roundtrip['from_name'] === 'Republik Warga', 'Edit lost saved password');
+$mail['fields']['host'] = 'other.example.invalid';
+settings_request($api,'POST',$mail);
+check_auth($api->output->status === 422, 'New connection reused old secret');
+$verified = settings_request($api,'POST',$gate);
+check_auth($verified['requireEmailVerification'] && $verified['googleSsoConfigured'], 'Verification switch failed after configuring SMTP');
+invoke_auth($api,'auth_options');
+$options = json_decode($api->output->body, TRUE);
+check_auth($options['emailDeliveryAvailable'] && $options['googleAvailable'] && count($options) === 4, 'Player options did not use saved configuration');
+echo "PASS admin provider settings: authorization, CSRF, encrypted save/reload, secret retention/redaction, independent services and player readiness.\n";
+
+// Capture the message produced by the normal registration and resend paths, without SMTP.
+class VerificationMailFixture {
+    public $title, $html, $plain, $count=0;
+    function initialize($options) {}
+    function from($address, $name) {}
+    function to($recipient) {}
+    function subject($subject) { $this->title=$subject; }
+    function message($body) { $this->html=$body; }
+    function set_alt_message($body) { $this->plain=$body; }
+    function send($clear) { $this->count++; return TRUE; }
+}
+$fields = array('subject'=>'Selamat datang di Republik', 'body'=>"Halo {nama},\nYuk aktifkan akunmu!", 'linkLabel'=>'Aktifkan & masuk');
+$edit = array('section'=>'emailTemplate','csrfToken'=>$initial['csrfToken'],'revision'=>$initial['revision']['emailTemplate'],'fields'=>$fields);
+check_auth($initial['emailTemplate']['subject']==='Verifikasi email Republik WkWkWk','Default subject missing');
+$custom = settings_request($api,'POST',$edit);
+check_auth($custom['emailTemplate']===$fields && $custom['requireEmailVerification'] && $custom['smtpConfigured'],'Template save changed other settings');
+check_auth(settings_request($api,'GET')['emailTemplate']===$fields,'Template failed to reload');
+settings_request($api,'POST',$edit);
+check_auth($api->output->status===409,'Stale copy overwrote template');
+$edit['revision']=$custom['revision']['emailTemplate'];
+$edit['fields']['subject']="Baris satu\nBaris dua";
+settings_request($api,'POST',$edit);
+check_auth($api->output->status===422,'Multiline subject accepted');
+$api->email = new VerificationMailFixture();
+$registration['displayName']='Rani & Dodi';
+check_auth(action($api,$registration)->status===201,'Register with custom message failed');
+$notice = json_decode($api->output->body, TRUE);
+check_auth($notice['verificationRequired'] && strpos($notice['message'],'folder Spam')!==FALSE, 'Missing spam guidance after email registration');
+check_auth($api->email->title===$fields['subject'] && strpos($api->email->html,'Rani &amp; Dodi')!==FALSE
+    && strpos($api->email->html,'Aktifkan &amp; masuk')!==FALSE && strpos($api->email->plain,'48 jam')!==FALSE,'Custom verification message lost text or escaping');
+preg_match('/token=([a-f0-9]{64})/',$api->email->plain,$firstToken);
+check_auth(isset($firstToken[1]) && hash('sha256',$firstToken[1])===$api->semesta->row['verification_token_hash'],'Message link differs from registration token');
+check_auth(action($api,array('action'=>'resend','email'=>$registration['email']))->status===200 && $api->email->count===2,'Resend with custom template failed');
+check_auth(strpos($api->email->plain,$firstToken[1])===FALSE && strpos($api->email->plain,'Yuk aktifkan akunmu!')!==FALSE,'Resend did not use fresh link with saved copy');
+echo "PASS verification email editor: defaults, save/reload, conflict, single-line subject, registration/resend message capture, personalization, link and expiry.\n";

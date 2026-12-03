@@ -8,7 +8,8 @@ export function syncRepublicClock(iso,clock={},now=monotonic()){
 export function republicDaylight(epoch,offset=420){
   const hour=((epoch/3600000+offset/60)%24+24)%24,altitude=Math.sin((hour-6)/24*Math.PI*2);
   const t=Math.max(0,Math.min(1,(altitude+.12)/.42)),day=t*t*(3-2*t);
-  return {hour,day,ambient:.6+day*.8,sun:.22+day*2.2,label:String(Math.floor(hour)).padStart(2,'0')+':'+String(((Math.floor(epoch/60000)+offset)%60+60)%60).padStart(2,'0')};
+  const weekday=new Date(epoch+offset*60000).getUTCDay();
+  return {hour,weekday,day,ambient:.6+day*.8,sun:.22+day*2.2,label:String(Math.floor(hour)).padStart(2,'0')+':'+String(((Math.floor(epoch/60000)+offset)%60+60)%60).padStart(2,'0')};
 }
 export function currentRepublicLight(now=monotonic()){
   if(!anchor)return {...republicDaylight(3*3600000),synced:false,label:'Menyinkronkan waktu'};

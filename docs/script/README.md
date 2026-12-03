@@ -1,4 +1,8 @@
-# Produksi dimulai ulang
+# Naskah dan episode Studio Produksi
+
+Episode Day 4 di Studio adalah [Saya Gandakan. Pakai Uang Pribadi. · edisi ringkas](004-day-4-saya-gandakan-ringkas.md), 18 shot selama 63,93 detik dengan rekaman Gufron, Annie, Alistaire, Brodie dan suara baru Bu Ida. Draf suntingan sebelumnya dapat dibuka kembali.
+
+## Arsip awal produksi Day 1
 
 Naskah dan episode sebelumnya telah dihapus dari workspace. [Day 1 lengkap dengan narator](001-day-1-scenes.md) kini dapat diputar di studio: 27 shot, 101,10 detik, tiga pemeran dan 20 potongan suara. Warga menentukan pembangunan, acara, aturan, dan kegiatan. Dokumen memuat timeline implementasi, latar, sumber suara, dan batas pemeriksaan.
 

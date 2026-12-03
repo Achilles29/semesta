@@ -1,6 +1,6 @@
 import {STORY_HOMES} from './citizen-story-homes.js';
 import {citizens} from './citizen-roster.js';
-import {CIVIC_FACILITIES} from './civic-development-layout.js';
+import {CIVIC_FACILITIES} from './jakartawa-layout.js';
 
 /** Read-only planning register. Never assigns an account by matching its name. */
 export function mountAdminDevelopment(host,{apiUrl,fetchImpl=globalThis.fetch}={}){
@@ -10,8 +10,8 @@ export function mountAdminDevelopment(host,{apiUrl,fetchImpl=globalThis.fetch}={
   const q=s=>host.querySelector(s),summary=q('[data-summary]'),status=q('[data-status]');
   for(const [title,body] of [
     ['Alamat game','republikwkwkwk.com'],
-    ['Paket awal warga','Rumah subsidi standar + 1.000 Koin Republik + alat dasar sesuai pekerjaan. Diberikan sekali saat akun lengkap membuka profil/jelajah, jika migrasi starter tersedia. Belanja dan penggunaan alat usaha menyusul.'],
-    ['Hunian yang sudah tersedia','Rumah subsidi privat diakses lewat Wisma; tugas Bu Rani memberi tanaman tambahan. Progres kamar lama dipertahankan. Rumah perintis: eksterior bernama; klaim akun dan akses tapak belum tersedia.'],
+    ['Paket awal warga','Rumah subsidi, 100 juta Koin Republik, sepeda dan alat dasar sesuai pekerjaan. Diberikan sekali saat akun lengkap membuka profil/jelajah, jika migrasi starter tersedia. Belanja dan penggunaan alat usaha menyusul.'],
+    ['Hunian yang sudah tersedia','Rumah subsidi privat diakses lewat Wisma; tugas Bu Rani memberi tanaman tambahan. Progres kamar lama dipertahankan. Rumah perintis: ruang tamu dapat dikunjungi. Klaim kepemilikan akun memerlukan verifikasi.'],
   ]){const card=make('article','','overview-card');card.append(make('h3',title),make('p',body));summary.append(card);}
   function renderHomes(){
     const query=q('[data-search]').value.trim().toLocaleLowerCase('id-ID');

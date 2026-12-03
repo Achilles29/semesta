@@ -14,8 +14,9 @@ export function createRepublicPresence({apiUrl=globalThis.SEMESTA_API_URL||'/api
     return data;
   }
   return {
-    sync({x,z,targetId=0,after=0,signal}={}){return request('sync',{x,z,targetId,after},{signal});},
+    sync({x,z,region='world',targetId=0,after=0,signal}={}){return request('sync',{x,z,region,targetId,after},{signal});},
     send({targetId,message,signal}={}){return request('send',{targetId,message},{signal});},
+    homePing(signal){return request('home_ping',{},{signal});},
     leave(){return request('leave',{}, {keepalive:true});},
   };
 }

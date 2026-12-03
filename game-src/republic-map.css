@@ -213,3 +213,10 @@
   .shared-world-notice{top:max(56px,env(safe-area-inset-top));width:calc(100vw - 20px);max-width:none;box-sizing:border-box;flex-wrap:wrap;font-size:12px}
   .world-body:has(.shared-world-notice:not([hidden])) #worldScreen,.world-body:has(.shared-world-notice:not([hidden])) #regionScreen,.world-body:has(.shared-world-notice:not([hidden])) #cityScreen{padding-top:max(166px,calc(env(safe-area-inset-top) + 160px));overflow-y:auto}
 }
+.population-status:not(:empty){display:inline-block;padding:4px 10px;border-radius:14px;color:#214d43;background:#dcebdd;font-weight:700}.rm-city-pin.populated i{box-shadow:0 0 0 5px #b6f4b95c}
+
+@media(max-width:850px){
+  .rm-city-pin small[data-compact]{display:block;font-size:0;white-space:nowrap}
+  .rm-city-pin small[data-compact]::after{content:attr(data-compact);display:block;font-size:8px;line-height:1.25;letter-spacing:0}
+  .rm-city-pin.populated small::after{color:#216344}
+}

@@ -1,5 +1,89 @@
 # Tahapan dan checklist
 
+## Day 4 · Saya Gandakan, 2 Desember 2026
+
+- [x] `K-04-R5 / server` Versi ringkas 18 shot dengan 11 klip suara, pose duduk V15, sanggul Bu Ida, chat dan nota. Build, pemuatan di Chrome, regresi rig dan dekode penuh hasil ekspor MP4 720p lulus. [Lembar R5](../docs/script/004-day-4-saya-gandakan-ringkas.md)
+- [ ] `K-04-R5-qa / lokal + pemilik` Tonton master lengkap di HP unggahan. Periksa ujaran Bu Ida, waktu baca balasan Sari dan harga bordir, lalu catat keputusan tayang.
+- [x] `K-04-R4-scene / server` Breakdown editorial 5 adegan dan 25 shot, dialog, blocking, cue suara/grafis, arisan serta bordir “PB” tersusun. [Lembar scene](../docs/script/004-day-4-saya-gandakan-scenes.md)
+- [x] `K-04-R4-studio / server` R4 terpasang pada pilihan episode, tombol versi terbaru dan default baru. Build, pemuatan 25 shot, play WebGL dan cue suara baca sudah diuji.
+- [ ] `K-04-R4-qa / lokal + pemilik` Arsip R4, penerimaan dialihkan ke K-04-R5-qa. Sasaran semula adalah mengganti suara baca dengan take masing-masing pemeran, periksa timing, kontak properti, mix dan master penuh di HP sebelum persetujuan tayang.
+
+## Day 4, 1 Desember 2026
+
+- [x] `K-04-R3 / server` Produksi 18 shot warung dari headline nasional bertanggal dengan sumber, takaran sambal, foto dan nota sebagai payoff. [Rincian](../docs/script/004-day-4-satu-orang-satu-sendok.md)
+- [x] `K-04-R2 / server` Ganti episode pasar dengan cerita kurir dan tiga pagar hijau. Sembilan shot, chat, font lokal dan watermark IG di tiga rasio. [Naskah dan bukti visual](../docs/script/004-day-4-yang-pagarnya-hijau.md)
+- [ ] `K-04-profil / pemilik + server` URL Facebook masih diperlukan untuk tautan langsung pada caption unggahan. Nama halaman tersedia.
+- [ ] `K-04-qa / pemilik + lokal` Tonton MP4 di HP. Pastikan angka dan sumber headline, dua ukuran sendok, porsi asli dan isi nota mudah terbaca serta watermark berada dalam area aman aplikasi unggahan. Catat keputusan tayang.
+- [ ] `K-04-cache / server` Setelah invalidasi atau kedaluwarsa cache lama, periksa URL modul produksi melalui CDN tanpa sesi dan dengan sesi admin. Selesai ketika modul privat hanya terbuka untuk sesi admin dan entry Jelajah tetap berhasil.
+
+## Arah, alamat pulang dan bengkel, 1 Desember 2026
+
+- [x] `H-13 / server` Pembeli menerima kunci dan alamat pulang JR dalam transaksi yang sama. Rumah jatah tersedia sebagai pilihan. Penjualan mencabut kunci penjual dan mengembalikan pemilik ke RS jika unit itu alamat utamanya.
+- [x] `E-09b / server` Tampilkan harga, rute ke loket kendaraan, pembelian dan tombol menaiki sepeda dari garasi.
+- [x] `J-02 / server` Penanda tujuan, tugas dan konstruksi mengikuti arah kamera. Pada denah utara di atas, penanda pemain mengikuti arah berjalan.
+
+## Ekonomi warga, 30 November 2026
+
+- [x] `E-08 / server` Angkut gudang berulang, dompet yang sama untuk belanja, tas barang ekonomi dan pembayaran satu kali per transaksi.
+- [x] `E-09 / server` Beli sepeda listrik dan pilih kendaraan dari garasi bengkel. Tombol kendaraan pada Jelajah memakai pilihan akun.
+- [x] `G-03c / server` Tas & mutasi menampilkan alat starter, tanaman, kit konstruksi, muatan dan pesanan yang benar-benar dibawa bersama belanja. Data dibaca dari pemilik progres masing-masing. Uji dua akun, perpindahan tanaman serta regresi rumah/konstruksi lulus.
+
+## Pemuatan Jelajah saat pergantian rilis
+
+- [x] `J-01 / server` Terbitkan manifest setelah berkas lengkap, simpan satu generasi modul publik sebelumnya, dan pulihkan kegagalan impor Jelajah. Diverifikasi melalui build berurutan, permintaan domain dan Chrome WebGL.
+- [ ] `J-01-HP / lokal + pemilik` Pada pembaruan berikut, biarkan tab di peta pada HP fisik, lalu masuk Jelajah. Catat perangkat, browser dan apakah area terbuka setelah berpindah dari latar belakang.
+
+## Pesanan Pasar Warga, 30 November 2026
+
+- [ ] `P-07-market / lokal + pemilik` Mainkan satu rute dengan sepeda di HP fisik tanpa pintasan denah. Catat perangkat, durasi dari rumah sampai dibayar, keterbacaan dan setiap titik tersesat. Target sesi pertama 5–10 menit.
+
+## Hunian selatan dan pemerintahan utara, 26 November 2026
+
+- [x] `W-09 / server` Tata 23 fasilitas, boulevard pemerintahan, dua permukiman dan jalan pasar. Uji persil dan jalur depan memeriksa jalan menuju setiap fasilitas serta keterhubungan jaringan jalan dengan perluasan hunian.
+- [x] `H-12 / server` Lokasi publik 48 Perintis dan alamat RS memakai denah baru. API domain mengembalikan sembilan rumah terisi. Chrome memeriksa posisi pada denah, pintasan Griya dan koordinat pilihan di editor 3D dengan snapshot domain.
+- [ ] `W-09-HP / lokal + pemilik` Uji di HP fisik dengan akun warga. Selesai setelah keluar rumah, bersepeda ke pasar, berbelok ke stadion, dan mencapai boulevard kantor melalui jalan kota.
+
+## Tata Wilayah 3D, sambungan jalan dan profil Republik, 26 November 2026
+
+- [x] `ADM-06b / server` Seret model pada denah 3D Jakartawa, batalkan atau terbitkan satu posisi. Chrome desktop dan emulasi sentuh 390 px membaca kembali hasil lewat API dunia publik pada database uji.
+- [x] `W-08b / server` Potong aspal, trotoar dan marka pada batas jalan tanah serta pertemuan jalan kota. Luas bidang tersisa dan arah muka diperiksa untuk perpotongan tegak dan diagonal.
+- [x] `A-12 / server` Data server menyimpan URL lima platform. Atlas menampilkan profil yang diisi. Penyimpanan dan tampilan lima tautan diuji dengan data sementara.
+- [ ] `A-12-AKUN / pemilik + server` Isi alamat resmi Instagram, TikTok, Facebook, YouTube dan Threads. Selesai setelah setiap tautan dari atlas domain publik membuka profil Republik yang benar.
+- [ ] `ADM-06b-HP / lokal + pemilik` Uji seret satu rumah, batalkan, lalu periksa satu simpang aspal dan jalan tanah sambil menggerakkan kamera dekat dan jauh di HP fisik.
+
+## Orientasi bangunan dan editor penempatan, 26 November 2026
+
+- [x] `H-11 / server` Jalan tengah berpasangan di Griya dan Kampung Perintis. Uji jalur masuk/keluar dan ID alamat tetap lulus.
+- [x] `W-08 / server` Fasad dan pintu fasilitas di kawasan selatan menghadap kawasan hunian. Geometri, penanda denah, batas dinding dan titik masuk mengikuti penempatan publik.
+- [x] `ADM-06 / server` Pemindahan aset individual memakai pratinjau, posisi X/Z, arah, publikasi berversi dan penolakan konflik. Penyimpanan dibaca oleh sesi pemain lain dalam uji basis data terisolasi.
+- [ ] `ADM-06-HP / lokal + pemilik` Pada HP fisik, uji sentuhan untuk memilih, menggeser dan membatalkan penempatan. Selesai ketika titik pratinjau tepat di bawah sentuhan pada beberapa tingkat zoom dan kontrol tetap terbaca.
+
+## Aktivitas warga dan layanan kota, 26 November 2026
+
+- [x] `H-10a / server` Tombol sepeda langsung di layar dan arah kayuhan maju pada enam profil V15. Area kendali diuji pada delapan kombinasi layar dan penunjuk.
+- [x] `H-10 / server` Pose istirahat, membaca, menyeduh teh dan mengayuh memakai rangka V15. Petak RS diperlebar, denah meliputi blok utara dan arah maju dari teras menghadap jalan. Chrome pada domain menguji teras, aktivitas serta naik, turun dan panggil sepeda.
+- [x] `W-07 / server` Lampu jalan, taman dan gang memakai siklus gelap-terang. Sebanyak 18 lokasi memiliki jadwal WIB dan petugas bernama dengan dialog layanan. Tes memeriksa buka, tutup, akhir pekan, tengah malam dan pencahayaan. Chrome di domain mencoba pintu Istana yang tutup dan loket IGD yang buka.
+- [ ] `H-10-HP / lokal + pemilik` Coba pada HP fisik di gang kedua dan loket. Selesai bila warga bisa keluar, mengayuh, memilih aktivitas, melihat posisi tubuh dan berbicara dengan petugas lewat sentuhan. Catat model perangkat, waktu uji, keterbacaan dan kelancaran ketika lampu menyala.
+
+## Pusat kota dan hunian jelajah, 25 November 2026
+
+- [x] `E-07 / server` Delapan grant lama disesuaikan dan satu akun lengkap mendapat grant yang belum tercatat. Sembilan saldo rilis diperiksa. Ulangan migrasi menghasilkan nol perubahan. Uji database terisolasi mencakup saldo yang sudah dibelanjakan dan saldo dengan pendapatan tambahan.
+- [x] `W-06 / server` Dunia v3 menerbitkan 23 fasilitas, pintu yang dapat dikunjungi, denah jalan, elevasi pusat kota, pondasi, tekstur, delapan tokoh kota dan empat jenis hewan bergerak. Tombol Alat membuka pandangan kota. Uji denah, geometri, jalur dan render Chrome tercatat pada handover.
+- [x] `H-09 / server` Interior rumah dan gedung menampilkan avatar berjalan. Sepeda kembali ke parkir rumah saat pemilik masuk. Status baca narator disimpan per akun. Uji dua sesi dan jalur Chrome pada domain tercatat pada handover.
+- [ ] `W-06-HP / lokal + pemilik` Uji sentuh pada HP fisik di pusat pemerintahan, pasar dan perumahan. Catat perangkat dan kelancaran pada pandangan jauh, keterbacaan pintu, jalan di ruangan serta kembali ke tampilan karakter. Teruskan temuan ke server.
+
+- [x] `ADM-05 / server` Peta warga aktif di halaman admin tersendiri, status luar/dalam rumah, posisi kedaluwarsa dan badge direktori mengikuti presence 20 detik. Dua akun uji domain bertemu. Login admin dan kedaluwarsa diuji pada panel terisolasi.
+- [x] `H-08 / server` Login atau buka kembali game menuju teras RS akun. Wisma membuka rumah pribadi, paket diserahkan di dalam. Rumah berukuran tapak Wisma, memiliki papan username, perabot, istirahat, baca buku, seduh teh dan rak persisten. Uji sesi akun di domain dan integrasi rumah lulus.
+- [x] `E-06 / server` Grant baru memberi 100 juta dan sepeda sekali per akun. Tombol sepeda tersedia di layar jelajah sejak H-10a. Dua akun uji domain memperoleh grant masing-masing.
+- [x] `W-05 / server` Atlas, peta regional dan denah menampilkan rumah terdaftar dan jumlah warga aktif dari snapshot publik. Lokasi pemain per akun tersedia untuk admin.
+- [x] `P-08 / server` Perbedaan collation pada join riwayat telah diperbaiki. Kirim melalui formulir Chrome pada domain berhasil dan baris usulan game masuk inbox. Retry, token, deduplikasi dan batas kirim diuji.
+- [ ] `H-08-HP / pemilik + server` Coba tombol Naik sepeda di atas Lari, masuk Wisma, aktivitas interior, keluar ke teras dan login ulang pada HP fisik. Selesai bila kontrol sentuh, ukuran teks, bingkai 3D dan alamat nyaman pada perangkat pemain.
+
+## Rumah jatah warga, 25 November 2026
+
+- [x] `H-07-impl / server` Satu akun membentuk satu rumah RS beserta papan alamat. Kunjungan pertama melalui Wisma, rak tetap tersimpan, dan keluar mengantar warga ke teras miliknya dengan teks narator. Dua akun uji memperoleh pintu berbeda. API publik, render Chrome, integrasi jelajah dan build diperiksa. Rincian ada di handover.
+- [ ] `H-07-qa / pemilik + server` Jalankan alur dengan dua akun pemain nyata di HP dan desktop. Selesai ketika masing-masing bisa membaca narator, menyimpan tanaman di Wisma, keluar di rumah dengan nomor berbeda, lalu masuk kembali dan menemukan tanaman sendiri. Periksa juga bahwa kedua bangunan terlihat pada sesi tetangga.
+
 Status per 24 November 2026. Centang setiap hasil secara terpisah. Urutan bergantung pada kemampuan yang diperlukan, bukan janji tanggal.
 
 ## Paket lanjutan aktif — Day 3, starter pack dan audit admin
@@ -36,9 +120,9 @@ Baseline paket revisi `5736160`; perubahan terbaru masih working tree lokal, tan
 - [ ] `K-03b` **Lokal + pemilik:** 42 ujaran sudah diproduksi dan diukur, envelope lip-sync dan mix terhubung. Dengarkan seluruh mix dan tonton MP4 penuh di perangkat sasaran; belum disebut final.
 - [x] `ADM-01` Audit 11 panel: perbaikan keterangan sumber data/status/fungsi, panel Hunian & ekonomi, API status privat, respons filter direktori terbaru, episode legacy privat, simpan pengaturan mempertahankan status Google. Bukti DOM/controller, bukan browser nyata. Lihat dokumen 09.
 - [ ] `ADM-02` **Server + pemilik:** smoke test semua panel pada domain rilis, termasuk hak admin, deep link, draft lama, load Day 3, pengaturan tanpa mengubah SMTP/OAuth, tampilan HP/desktop.
-- [ ] `E-03` **Lokal + server:** siklus tani beli–tanam–panen–jual dengan ledger transaksi/inventaris, harga server, stok/timer dan retry. Aset/peta rencana tersedia, transaksi belum dibuat.
-- [ ] `E-04` **Lokal + server:** pembelian/peningkatan rumah setelah E-03, izin pemilik dan stok atomik. Jangan menganggap preferensi gaya sebagai kepemilikan.
-- [ ] `E-05` **Pemilik + lokal:** pilot ekonomi 1.000 koin; contoh biaya 140/penjualan 200 belum harga produksi final.
+- [x] `E-03 / server` Beli benih, tanam, panen tiga ikat, jual per ikat ke Bu Ida. Waktu panen dan inventaris tersimpan.
+- [x] `E-04 / server` Pembelian unit JR, penawaran ulang, penarikan, pembayaran ke penjual, kunci per akun, dan pemasangan kanopi pada rumah RS.
+- [ ] `E-05 / pemilik + lokal` Dua pemain memakai HP fisik untuk mencari bengkel, membeli kendaraan, dan masuk kembali ke alamat pilihan. Catat waktu, pendapatan, pembelian pertama dan langkah yang membingungkan.
 
 Urutan server: **A-11 + ADM-02** (termasuk migrasi starter) → **H-03** klaim identitas → kontrak inventaris/transaksi **E-03**. Email/Google A-06/A-07 tetap ditunda ke server. Tugas lama yang belum dicentang adalah pengembangan lanjutan/penerimaan, bukan klaim sudah selesai oleh paket ini.
 
@@ -61,9 +145,9 @@ Baseline `f719128`. Keputusan/kontrak lengkap: [dokumen 06](06-GAME-HIDUP-DAN-HU
 - [ ] `H-03` **Server:** formulir klaim opsional untuk warga cerita, platform/username asal, tantangan sekali pakai, review admin, alokasi atomik dan audit. Kriteria: tidak ada klaim otomatis karena nama sama, dua akun berebut satu rumah hanya satu disetujui, bukti privat, retry/expired/CSRF/rollback teruji, profil/login lama tetap berfungsi. Kontrak dan status implementasi wajib dikembalikan ke handover.
 - [ ] `H-04` **Lokal + API server, sesudah H-03:** Rumah saya → arah → pintu hanya pemilik → interior rumah tapak → dekorasi tersimpan. Uji dua akun, sesi ulang, pencabutan kepemilikan serta kesinambungan tanaman/kamar Wisma. Menambah rumah tidak boleh menghapus barang lama.
 - [ ] `H-05` **Server/pemilik:** cocokkan nama display lama dengan komentar sumber, platform dan handle yang benar; selesaikan nama kembar/handle berubah tanpa menebak. Catat bukti secara privat; jangan menyimpan token/kode klaim di Git.
-- [ ] `P-02b` **Lokal, kontrak server disepakati:** tiga variasi pesanan barang/tujuan dan papan kebutuhan, feedback membawa/mengantar, tidak hanya timer; dapat dimainkan solo; reward idempotent.
-- [ ] `G-03c` **Server:** inventaris umum sebagai fondasi P-02b/P-03a; transaksi/ledger, kapasitas, ownership dan migrasi progres lama; tidak menggandakan tanaman/kit.
-- [ ] `P-03a` **Lokal:** aktivitas membuat papan nama/motif untuk rumah; pilihan menghasilkan dekorasi terlihat dan tersimpan. Validasi teks/material dan uji lintas login.
+- [x] `P-02b / server` Tiga pesanan Pasar Warga dengan papan, pilihan barang, tujuan dan upah. Chrome pada domain menyelesaikan tiga pengiriman solo. MariaDB menguji pengiriman bersamaan dan pemulihan saldo setelah kegagalan transaksi.
+Tas dan transaksi barang kegiatan baru sudah tersedia melalui E-08. Pekerjaan lintas inventaris lama tercatat pada G-03c di atas.
+- [x] `P-03a / server` Bengkel menawarkan empat motif/warna terverifikasi, membuat papan dari kayu dan cat, dan memasangnya di teras bernama akun. Uji lintas login dan snapshot publik lulus.
 - [ ] `L-01` **Lokal:** suasana kampung berjarak (lampu, suara lingkungan, hewan ringan); anggaran draw call/frame time terukur sebelum perluasan.
 - [ ] `L-02` **Lokal + server:** papan kebutuhan dan kejadian kota singkat yang berubah sesuai fasilitas/proyek; pekerjaan tetap tersedia ketika tokoh sedang tampil atau pemain lain offline.
 
@@ -77,8 +161,13 @@ Baseline `f719128`. Keputusan/kontrak lengkap: [dokumen 06](06-GAME-HIDUP-DAN-HU
 - [x] `A-04` Alur daftar/login email, profil, logout dan masuk kembali diperiksa melalui HTTP/DB lokal dengan akun sementara yang dibersihkan. Email belum terverifikasi tidak diberi label terverifikasi hanya karena verifikasi tidak diwajibkan.
 - [x] `A-05` Penguatan kode Google: subject stabil, state kedaluwarsa, pembatalan jelas, profil awal harus dilengkapi; tombol layanan yang belum dikonfigurasi menjelaskan ketidaktersediaannya.
 - [x] `A-05a` Perbaikan antarmuka tombol Google: ikon dan teks memiliki gaya terpisah, label tidak terkunci 23 piksel. Tombol login dan pesan pendaftaran disembunyikan pada profil akun yang sudah masuk. Tes DOM/cascade CSS lulus; pengujian OAuth tetap A-07.
-- [ ] `A-06` Uji email sungguhan di server: kirim, terima, verifikasi, expired/reuse, kirim ulang. **Ditunda ke server atas arahan pemilik; tidak dikerjakan pada paket dunia/konstruksi.**
-- [ ] `A-07` Uji Google sungguhan: akun baru/lama, pembatalan, callback/state expired, subfolder, profil dan login ulang. **Ditunda ke server atas arahan pemilik; tidak dikerjakan pada paket dunia/konstruksi.**
+- [x] `A-06a / server` Audit konfigurasi domain dan petunjuk pada Data & pengaturan. Pada 25 November pendaftaran email terbuka, verifikasi wajib mati, pengiriman email dan Google tidak tersedia. Kolom token dan subject tersedia.
+- [x] `A-06b / server` Data server, Email & verifikasi, Google SSO menjadi tiga submenu. Simpan konfigurasi privat dan aturan verifikasi diuji terpisah. Form, validasi, enkripsi, retensi rahasia, benturan simpan dan opsi publik diperiksa. Uji penyedia tetap A-06/A-07.
+- [x] `A-06c / server` Admin dapat menyimpan subjek, isi dengan {nama}, dan teks tautan. Fixture pendaftaran dan kirim ulang memeriksa pesan yang dirakit, token, dan masa berlaku. Penerimaan di kotak masuk tetap A-06.
+- [x] `A-06d / server` Modal masuk menampilkan petunjuk memeriksa folder Spam setelah pendaftaran email yang memerlukan verifikasi berhasil dikirim. Respons dan tampilan modal diuji dengan fixture.
+- [ ] `A-06 / server + pemilik` Menunggu SMTP, kotak masuk uji dan aktivasi verifikasi. Buktikan pesan tiba, login tertahan sebelum klik, login berhasil sesudah klik, tautan kedaluwarsa/terpakai ditolak dan kirim ulang bekerja.
+- [x] `A-07a / server` Panduan OAuth pada panel berisi pengisian Branding, Audience, Clients, callback yang tepat, serta uji nomor warga setelah login ulang. Kolom dan indeks identitas Google terkonfirmasi di database domain.
+- [ ] `A-07 / server + pemilik` Menunggu klien OAuth web dan akun Google uji. Buktikan callback pada domain kanonis, akun baru/lama, pembatalan, state kedaluwarsa, pelengkapan profil dan login ulang ke ID warga yang sama. Callback subfolder tetap diuji pada instalasi subfolder.
 - [x] `A-08` Satu klik kota menuju wilayah yang benar. Tombol “Lihat semua” mengembalikan pan/zoom; tidak mengaku melacak posisi pemain.
 - [x] `A-09` Atlas dan wilayah memakai pantai bersama, palet laut/daratan, relief ilustratif, label yang disederhanakan. ID/koordinat kota dan jalur tetap.
 - [x] `A-09a` HUD jelajah memiliki area terpisah untuk minimap, navigasi, tugas, aksi, joystick, zoom dan LARI. LARI toggle mouse/sentuh + Shift; reset blur, pause dan fokus formulir. Tes kontrak delapan viewport/mode input, DOM dan integrasi CPU lulus. Detail proyek dapat dibuka sebagai lembar petunjuk pada layar kecil. Penerimaan browser tetap A-10.
@@ -104,9 +193,9 @@ Paket dunia resmi dan konstruksi P01 sudah diimplementasikan lokal. Pertahankan 
 Tergantung `G-01`–`G-04`. Gunakan satu proyek yang disetujui; jangan menyatakan klinik telah memenangkan survei.
 
 - [x] `P-01` Implementasi konstruksi ambil–bawa–serahkan–pasang, feedback, hasil server, geometri bertahap dan lanjut setelah reload. Bukti: tes HTTP/DB, DOM/state/geometri dan render offline. Rasa bermain/GPU perangkat menunggu P-07.
-- [ ] `P-02` Layanan/logistik: pesanan NPC, pilihan barang dan tujuan, validasi penyelesaian, dapat dimainkan solo.
-- [x] `P-02a` Satu tugas sambutan solo dari Bu Rani, paket terlihat di punggung, petunjuk arah/jarak, serahkan di Wisma untuk membuka kamar + satu tanaman. Pilihan pesanan/barang dan kemampuan layanan umum belum tersedia.
-- [ ] `P-03` Satu kegiatan kreatif: papan/mural atau pertunjukan, interaksi yang berbeda dari dua pekerjaan lain, hasil tersimpan.
+- [x] `P-02 / server` Layanan/logistik: pesanan NPC, pilihan barang dan tujuan, validasi penyelesaian, dapat dimainkan solo.
+- [x] `P-02a` Satu tugas sambutan solo dari Bu Rani, paket terlihat di punggung, petunjuk arah/jarak, serahkan di Wisma untuk membuka kamar + satu tanaman. Pilihan barang untuk tugas pasar tercatat di P-02b.
+- [x] `P-03` Satu kegiatan kreatif: papan/mural atau pertunjukan, interaksi yang berbeda dari dua pekerjaan lain, hasil tersimpan.
 - [ ] `P-04` Proyek bersama utuh: kebutuhan, kontribusi, kemajuan bertahap, penyelesaian sekali, fasilitas hasil dapat dipakai.
 - [ ] `P-05` Putuskan kapasitas hunian; alokasi rumah/ruang pribadi, inventaris perabot, penempatan dengan validasi, izin tamu, persistensi lintas perangkat.
 
@@ -119,7 +208,8 @@ Tergantung `G-01`–`G-04`. Gunakan satu proyek yang disetujui; jangan menyataka
 ## S — Sosial dan ekonomi setelah aktivitas inti
 
 - [ ] `S-01` Teman, undangan kerja/rumah, mute/blokir/lapor dan panel moderasi yang sesuai peran.
-- [ ] `S-02` Pasar barang buatan/hasil kegiatan: transaksi server, stok, pertukaran atomic, catatan, pembatasan penyalahgunaan; tanpa uang nyata pada tahap awal.
+- [x] `S-02 / server` Lapak sawi dan empat papan lukis, titip dan ambil kembali di pasar, beli dari akun lain, stok serta kedua dompet dalam satu transaksi. Verifikasi mencakup dua pembeli bersamaan, percobaan ulang, kapasitas, harga, dan batas akun.
+- [ ] `S-02-HP / pemilik + lokal` Dua warga pada HP fisik membuat dan menjual satu papan, membelinya dari akun lain, memasang di teras, lalu membandingkan kedua saldo. Catat waktu, keterbacaan harga dan kemudahan menemukan loket.
 - [ ] `S-03` Acara alun-alun terjadwal serta kegiatan asinkron. Tidak mengunci progres dasar pada jadwal acara.
 - [ ] `S-04` Tambah profesi berdasarkan kegiatan yang diminati dan fitur yang siap, bukan hanya jumlah seragam.
 

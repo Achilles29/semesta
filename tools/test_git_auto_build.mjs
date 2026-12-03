@@ -116,7 +116,8 @@ writeFileSync('build-count.txt',String((existsSync('build-count.txt')?Number(rea
   git(client,'push');git(server,'pull','--ff-only');verifyServer('version 5');assert.equal(readFileSync(join(server,'public/model.txt'),'utf8'),'updated public asset');
 
   // Existing server hooks also tolerate a deployment machine with no Node.
-  const shell=run(client,'git',['var','GIT_SHELL_PATH']).stdout.trim();
+  const shellQuery=run(client,'git',['var','GIT_SHELL_PATH'],false);
+  const shell=shellQuery.status===0?shellQuery.stdout.trim():(process.platform==='win32'?'sh':'/bin/sh');
   for(const hook of ['post-merge','post-rewrite']){
     const noNode=run(client,shell,['.githooks/'+hook,...(hook==='post-rewrite'?['rebase']:[])],true,{env:{...process.env,PATH:''}});
     assert.match(noNode.output,/Tidak perlu build di server/);

@@ -17,7 +17,17 @@ class Api extends CI_Controller
         $method = $this->input->method(TRUE);
         $resource = $this->input->get('resource');
         $payload = $method === 'POST' ? json_decode($this->input->raw_input_stream, TRUE) : NULL;
+        if ($resource === 'market_orders' || $resource === 'citizen_economy') return $this->market_orders($method,$payload,$resource === 'citizen_economy');
         if ($resource === 'citizen_proposal' || ($method === 'POST' && is_array($payload) && ($payload['resource'] ?? NULL) === 'citizen_proposal')) return $this->citizen_proposal($method,$payload);
+        if ($resource === 'social_profiles' || $resource === 'social_profiles_admin') return $this->social_profiles($resource === 'social_profiles_admin', $method, $payload);
+        if ($resource === 'active_players') {
+            if (!$this->require_admin()) return;
+            $this->output->set_header('Cache-Control: private, no-store');
+            if ($method !== 'GET') return $this->output->set_status_header(405);
+            if (!$this->database_ready()) return $this->database_error();
+            $this->load->helper('republic_presence');
+            return $this->output->set_output(json_encode(array('players'=>republic_city_activity($this->db, TRUE))));
+        }
         if ($resource === 'admin_operations') return $this->admin_operations($method);
         if ($method === 'POST' && is_array($payload) && ($payload['resource'] ?? NULL) === 'citizen_home') return $this->citizen_home($method,$payload);
         if ($resource === 'citizen_home') return $this->citizen_home($method,$payload);
@@ -55,6 +65,47 @@ class Api extends CI_Controller
         return $this->output->set_output($case);
     }
 
+    private function social_profiles($admin, $method, $payload)
+    {
+        $this->output->set_header('Cache-Control: no-store');
+        if ($admin && !$this->require_admin()) return;
+        if ($method !== 'GET' && !($admin && $method === 'POST')) return $this->output->set_status_header(405);
+        if (!$this->database_ready() || !$this->db->table_exists('app_settings')) return $this->database_error();
+        $this->load->helper('social_profile');
+        $hosts = social_profile_hosts();
+        $stored = $this->semesta->get_app_setting('social_profiles');
+        $profiles = json_decode((string)$stored, TRUE) ?: array();
+        if ($admin) {
+            $csrf = $this->session->userdata('social_profiles_csrf');
+            if (!$csrf) {
+                $csrf = bin2hex(random_bytes(32));
+                $this->session->set_userdata('social_profiles_csrf', $csrf);
+            }
+            if ($method === 'POST') {
+                if (!is_string($payload['csrfToken'] ?? NULL) || !hash_equals($csrf, $payload['csrfToken'])) return $this->output->set_status_header(403)->set_output('{"error":"Sesi berubah. Muat ulang halaman."}');
+                if (($payload['revision'] ?? '') !== hash('sha256',(string)$stored)) return $this->output->set_status_header(409)->set_output('{"error":"Tautan telah diperbarui. Muat ulang halaman."}');
+                $profiles = array();
+                foreach ($hosts as $label=>$domains) {
+                    $value = social_profile_url($payload['profiles'][$label] ?? NULL, $domains);
+                    if ($value === FALSE) return $this->output->set_status_header(422)->set_output(json_encode(array('error'=>'Masukkan URL profil HTTPS untuk '.$label.' atau kosongkan.')));
+                    if ($value !== '') $profiles[$label] = $value;
+                }
+                $next = json_encode($profiles, JSON_UNESCAPED_SLASHES);
+                if ($next !== $stored) {
+                    $written = $this->semesta->replace_app_setting('social_profiles', $stored, $next);
+                    if ($written === FALSE) return $this->database_error();
+                    if (!$written) return $this->output->set_status_header(409)->set_output('{"error":"Tautan telah diperbarui. Muat ulang halaman."}');
+                    $stored = $next;
+                }
+            }
+        }
+        $links = array();
+        foreach ($hosts as $label=>$domains) if ($url = social_profile_url($profiles[$label] ?? '', $domains)) $links[$label] = $url;
+        $result = array('profiles'=>(object)$links);
+        if ($admin) $result += array('csrfToken'=>$csrf,'revision'=>hash('sha256',(string)$stored),'platforms'=>array_keys($hosts));
+        return $this->output->set_output(json_encode($result, JSON_UNESCAPED_SLASHES));
+    }
+
     private function citizen_proposal($method,$payload=NULL)
     {
         $this->output->set_header('Cache-Control: no-store');
@@ -90,6 +141,33 @@ class Api extends CI_Controller
         $modules = array();
         foreach ($groups as $key=>$tables) { $modules[$key]=TRUE; foreach ($tables as $table) if (!$this->db->table_exists($table)) $modules[$key]=FALSE; }
         return $this->output->set_output(json_encode(array('database'=>TRUE,'modules'=>$modules),JSON_UNESCAPED_UNICODE));
+    }
+
+    private function market_orders($method,$payload,$economy=FALSE)
+    {
+        $this->output->set_header('Cache-Control: private, no-store');
+        $id=(int)$this->session->userdata('citizen_id');
+        if (!$id) return $this->output->set_status_header(401)->set_output('{"error":"Masuk sebagai warga untuk memakai layanan pasar."}');
+        if (!in_array($method,array('GET','POST'),TRUE)) return $this->output->set_status_header(405);
+        if (!$this->database_ready()||!$this->db->table_exists($economy?'citizen_flats':'citizen_market_orders')) return $this->database_error();
+        $binding=$this->session->userdata('market_binding');
+        if (!is_array($binding)||$binding['id']!==$id) {
+            $binding=array('id'=>$id,'token'=>bin2hex(random_bytes(32))); $this->session->set_userdata('market_binding',$binding);
+        }
+        if ($method==='POST' && (!is_string($payload['csrfToken']??NULL)||!hash_equals($binding['token'],$payload['csrfToken'])))
+            return $this->output->set_status_header(403)->set_output('{"error":"Sesi berubah. Buka kembali pesanan pasar."}');
+        $this->load->model($economy?'Citizen_economy_model':'Market_order_model','market');
+        try {
+            $command=$method==='POST'?$payload:NULL;
+            $result=$economy?$this->market->run($id,$command,$_GET['marketPage']??NULL):$this->market->run($id,$command);
+            $result['csrfToken']=$binding['token'];
+            return $this->output->set_output(json_encode($result,JSON_UNESCAPED_UNICODE));
+        } catch(Market_order_error $e) {
+            return $this->output->set_status_header($e->getCode())->set_output(json_encode(array('error'=>$e->getMessage())));
+        } catch(Throwable $e) {
+            log_message('error','Market operation failed: '.get_class($e));
+            return $this->output->set_status_header(503)->set_output('{"error":"Transaksi belum dapat diperiksa. Coba lagi."}');
+        }
     }
 
     private function citizen_home($method, $payload = NULL)
@@ -313,7 +391,7 @@ class Api extends CI_Controller
         $count = $this->db->query('SELECT COUNT(*) AS total FROM citizens c ' . $whereSql, $params)->row_array();
         $total = (int) ($count['total'] ?? 0); $pages = max(1, (int) ceil($total / $perPage)); $page = min($page, $pages);
         $presenceJoin = $this->db->table_exists('citizen_presence') ? 'LEFT JOIN citizen_presence p ON p.citizen_id=c.id AND p.updated_at>DATE_SUB(NOW(), INTERVAL 20 SECOND)' : '';
-        $onlineSelect = $presenceJoin ? 'IF(p.citizen_id IS NULL,0,1)' : '0';
+        $onlineSelect = $presenceJoin ? "CASE WHEN p.region='private-home' THEN 2 WHEN p.citizen_id IS NULL THEN 0 ELSE 1 END" : '0';
         $rows = $this->db->query('SELECT c.id,c.username,c.email,c.display_name,c.email_verified,c.is_active,c.avatar,c.house,c.occupation,c.created_at,COALESCE(o.label,c.occupation) AS occupation_label,COALESCE(a.label,c.avatar) AS avatar_label,' . $onlineSelect . ' AS is_online FROM citizens c LEFT JOIN citizen_master_data o ON o.master_type=\'occupation\' AND o.master_value=c.occupation LEFT JOIN citizen_master_data a ON a.master_type=\'avatar\' AND a.master_value=c.avatar ' . $presenceJoin . ' ' . $whereSql . ' ORDER BY c.created_at DESC LIMIT ' . $perPage . ' OFFSET ' . (($page - 1) * $perPage), $params)->result_array();
         $stats = $this->db->query("SELECT COALESCE(SUM(account_type='citizen'),0) AS total,COALESCE(SUM(account_type='citizen' AND email_verified=1),0) AS verified,COALESCE(SUM(account_type='citizen' AND email_verified=0),0) AS pending,COALESCE(SUM(account_type='citizen' AND is_active=0),0) AS inactive,COALESCE(SUM(account_type='admin'),0) AS admin_profiles FROM citizens")->row_array();
         $this->config->load('admin_credentials', TRUE, TRUE);
@@ -336,6 +414,12 @@ class Api extends CI_Controller
         $homeBinding = $this->session->userdata('citizen_home_binding');
         $homeSessionHash = is_array($homeBinding) && ($homeBinding['citizenId'] ?? NULL) === $citizenId && is_string($homeBinding['nonce'] ?? NULL) ? hash('sha256',$homeBinding['nonce']) : NULL;
         $hasHomeMode = $homeSessionHash !== NULL && $this->db->table_exists('citizen_homes');
+        if ($action === 'home_ping') {
+            if ($hasHomeMode) {
+                $this->db->query("INSERT INTO citizen_presence (citizen_id,destination,region,x,z,updated_at) SELECT citizen_id,'republic','private-home',0,0,NOW() FROM citizen_homes WHERE citizen_id=? AND interior_session_hash=? ON DUPLICATE KEY UPDATE destination='republic',region='private-home',x=0,z=0,updated_at=NOW()",array($citizenId,$homeSessionHash));
+            }
+            return $this->output->set_output('{"ok":true}');
+        }
         if ($hasHomeMode && in_array($action,array('sync','send'),TRUE)) {
             $private = $this->db->query('SELECT citizen_id FROM citizen_homes WHERE citizen_id=? AND interior_session_hash=?',array($citizenId,$homeSessionHash))->row_array();
             if ($private) {
@@ -347,7 +431,7 @@ class Api extends CI_Controller
         $region = isset($payload['region']) ? (string) $payload['region'] : '';
         $locations = array('jakarta','bandung','semarang','surabaya','makassar');
         $regions = array('kota','desa','hutan');
-        $sharedWorld = $destination === 'republic' && $region === 'world';
+        $sharedWorld = $destination === 'republic' && ($region === 'world' || ($region === 'public-building' && $action === 'sync'));
         if (!$sharedWorld && (!in_array($destination, $locations, TRUE) || !in_array($region, $regions, TRUE))) return $this->output->set_status_header(422)->set_output('{"error":"Wilayah obrolan tidak dikenal."}');
 
         if ($action === 'sync') {
@@ -365,6 +449,7 @@ class Api extends CI_Controller
             } else $this->db->query('INSERT INTO citizen_presence (citizen_id, destination, region, x, z, updated_at) VALUES (?, ?, ?, ?, ?, NOW()) ON DUPLICATE KEY UPDATE destination=VALUES(destination), region=VALUES(region), x=VALUES(x), z=VALUES(z), updated_at=NOW()', array($citizenId, $destination, $region, $x, $z));
             $lastCleanup = (float) $this->session->userdata('chat_presence_cleanup_at');
             if (microtime(TRUE) - $lastCleanup > 60) { $this->db->query('DELETE FROM citizen_presence WHERE updated_at < DATE_SUB(NOW(), INTERVAL 60 SECOND)'); $this->session->set_userdata('chat_presence_cleanup_at', microtime(TRUE)); }
+            if ($region === 'public-building') return $this->output->set_output('{"players":[],"messages":[],"canChat":false}');
             $players = $this->db->query('SELECT c.id, c.display_name, c.avatar, c.avatar_config, c.house, p.x, p.z FROM citizen_presence p JOIN citizens c ON c.id=p.citizen_id WHERE p.citizen_id<>? AND p.destination=? AND p.region=? AND p.updated_at>DATE_SUB(NOW(), INTERVAL 20 SECOND) AND p.x BETWEEN ? AND ? AND p.z BETWEEN ? AND ? ORDER BY p.updated_at DESC LIMIT 100', array($citizenId, $destination, $region, $x - 55, $x + 55, $z - 55, $z + 55))->result_array();
             $nearby = array(); $target = isset($payload['targetId']) ? (int) $payload['targetId'] : 0; $targetDistance = INF;
             foreach ($players as $player) {
@@ -543,7 +628,7 @@ class Api extends CI_Controller
             if (!$id) return $this->database_error();
             if ($verificationRequired) {
                 if (!$this->send_verification_email($email, $token, $display)) return $this->output->set_status_header(202)->set_output('{"ok":true,"verificationRequired":true,"message":"Akun dibuat, tetapi email belum terkirim. Periksa SMTP lalu kirim ulang tautan verifikasi."}');
-                return $this->output->set_status_header(201)->set_output('{"ok":true,"verificationRequired":true,"message":"Akun dibuat. Buka email untuk verifikasi sebelum masuk."}');
+                return $this->output->set_status_header(201)->set_output('{"ok":true,"verificationRequired":true,"message":"Akun berhasil dibuat. Buka email verifikasi untuk mengaktifkan akun Anda. Jika email belum terlihat di kotak masuk, periksa folder Spam."}');
             }
             $this->session->sess_regenerate(TRUE);
             $this->session->set_userdata('citizen_id', $id);
@@ -603,17 +688,93 @@ class Api extends CI_Controller
     {
         if (!$this->require_admin()) return;
         if (!$this->database_ready() || !$this->db->table_exists('app_settings')) return $this->database_error();
-        if ($method === 'GET') {
-            $required = $this->semesta->get_app_setting('require_email_verification', '0') === '1';
-            $config = $this->auth_config();
-            return $this->output->set_output(json_encode(array('requireEmailVerification' => $required, 'smtpConfigured' => $this->smtp_configured(), 'googleSsoConfigured' => (bool) ($config['google']['client_id'] && $config['google']['client_secret']), 'sender' => $config['smtp']['from']), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        $this->output->set_header('Cache-Control: private, no-store');
+        $csrf = $this->session->userdata('auth_settings_csrf');
+        if (!$csrf) {
+            $csrf = bin2hex(random_bytes(32));
+            $this->session->set_userdata('auth_settings_csrf', $csrf);
         }
-        if ($method !== 'POST') return $this->output->set_status_header(405)->set_output('{"error":"Metode tidak didukung."}');
-        $enabled = !empty($payload['requireEmailVerification']);
-        if ($enabled && !$this->smtp_configured()) return $this->output->set_status_header(422)->set_output('{"error":"Isi variabel SMTP server terlebih dahulu sebelum verifikasi email diwajibkan."}');
-        if (!$this->semesta->set_app_setting('require_email_verification', $enabled ? '1' : '0')) return $this->database_error();
+        require_once APPPATH . 'helpers/verification_email_helper.php';
+        $storedTemplate = $this->semesta->get_app_setting('verification_email_template');
         $config = $this->auth_config();
-        return $this->output->set_output(json_encode(array('ok' => true, 'requireEmailVerification' => $enabled, 'smtpConfigured' => $this->smtp_configured(), 'googleSsoConfigured'=>(bool)($config['google']['client_id'] && $config['google']['client_secret']), 'sender'=>$config['smtp']['from']), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        if ($method === 'POST') {
+            if (!is_string($payload['csrfToken'] ?? NULL) || !hash_equals($csrf, $payload['csrfToken'])) {
+                return $this->settings_error('Sesi formulir berubah. Muat ulang halaman.', 403);
+            }
+            $section = $payload['section'] ?? 'verification';
+            if ($section === 'verification') {
+                $enabled = $payload['requireEmailVerification'] ?? NULL;
+                if (!is_bool($enabled)) return $this->settings_error('Pilih status verifikasi.', 422);
+                if ($enabled && !$this->smtp_configured()) return $this->settings_error('Lengkapi SMTP sebelum mewajibkan verifikasi.', 422);
+                if (!$this->semesta->set_app_setting('require_email_verification', $enabled ? '1' : '0')) return $this->database_error();
+            } elseif ($section === 'emailTemplate') {
+                $fields = verification_email_fields($payload['fields'] ?? NULL);
+                if ($fields === NULL) return $this->settings_error('Isi subjek (maks. 150 karakter), pesan (4000), dan teks tautan (80). Subjek dan teks tautan harus satu baris.', 422);
+                $next = json_encode($fields, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+                if (!$this->save_versioned_setting('verification_email_template', $storedTemplate, $next, $payload)) return;
+                $storedTemplate = $next;
+            } else {
+                if (!in_array($section, array('smtp','google'), TRUE)) return $this->settings_error('Layanan tidak dikenal.', 422);
+                if ($this->externalProviders[$section]) return $this->settings_error('Layanan ini dikelola melalui konfigurasi server.', 409);
+                if (!$this->settings_key_ready()) return $this->settings_error('Siapkan kunci enkripsi privat aplikasi di server.', 503);
+                require_once APPPATH . 'helpers/auth_provider_helper.php';
+                try {
+                    $next = auth_provider_input($section, $payload['fields'] ?? array(), $config[$section]);
+                } catch (InvalidArgumentException $e) {
+                    return $this->settings_error($e->getMessage(), 422);
+                }
+                $this->load->library('encryption');
+                $cipher = $this->encryption->encrypt(json_encode($next, JSON_THROW_ON_ERROR));
+                if (!$cipher) return $this->settings_error('Enkripsi konfigurasi gagal.', 503);
+                if (!$this->save_versioned_setting('auth_provider_'.$section, $this->providerStored[$section], $cipher, $payload)) return;
+                $this->providerConfig = NULL;
+                $config = $this->auth_config();
+            }
+        } elseif ($method !== 'GET') {
+            return $this->settings_error('Metode tidak didukung.', 405);
+        }
+        $smtp = $config['smtp'];
+        $google = $config['google'];
+        $hasPassword = $smtp['password'] !== '';
+        $hasSecret = $google['client_secret'] !== '';
+        unset($smtp['password'], $google['client_secret']);
+        return $this->output->set_output(json_encode(array(
+            'ok'=>TRUE, 'csrfToken'=>$csrf, 'smtp'=>$smtp, 'google'=>$google,
+            'smtpHasSecret'=>$hasPassword, 'googleHasSecret'=>$hasSecret,
+            'external'=>$this->externalProviders, 'unreadable'=>$this->providerUnreadable,
+            'keyReady'=>$this->settings_key_ready(),
+            'emailTemplate'=>verification_email_template($storedTemplate),
+            'revision'=>array_map(static function ($value) { return hash('sha256',(string)$value); }, $this->providerStored + array('emailTemplate'=>$storedTemplate)),
+            'requireEmailVerification'=>$this->semesta->get_app_setting('require_email_verification','0') === '1',
+            'smtpConfigured'=>$this->smtp_configured(), 'sender'=>$smtp['from'],
+            'googleSsoConfigured'=>$google['client_id'] && $hasSecret && $this->db->field_exists('google_sub','citizens'),
+        )));
+    }
+
+    private function save_versioned_setting($key, $previous, $next, $payload)
+    {
+        if (($payload['revision'] ?? NULL) === hash('sha256', (string)$previous)) {
+            if ($previous === $next) return TRUE;
+            $updated = $this->semesta->replace_app_setting($key, $previous, $next);
+            if ($updated === 1) return TRUE;
+            if ($updated === FALSE) {
+                $this->database_error();
+                return FALSE;
+            }
+        }
+        $this->settings_error('Pengaturan berubah. Muat ulang sebelum menyimpan.', 409);
+        return FALSE;
+    }
+
+    private function settings_error($message, $status)
+    {
+        return $this->output->set_status_header($status)->set_output(json_encode(array('error'=>$message)));
+    }
+
+    private function settings_key_ready()
+    {
+        $key = $this->config->item('encryption_key');
+        return is_string($key) && strlen($key) >= 32 && $key !== 'semesta-nyasar-local-session-key-change-before-deploy';
     }
 
     private function avatar_library($method)
@@ -678,11 +839,17 @@ class Api extends CI_Controller
             'back_url' => base_url(), 'success' => FALSE));
     }
 
+    private $providerConfig;
+    private $providerStored = array('smtp'=>NULL,'google'=>NULL);
+    private $externalProviders = array();
+    private $providerUnreadable = array();
+
     private function auth_config()
     {
+        if ($this->providerConfig !== NULL) return $this->providerConfig;
         $config = array('smtp' => array(), 'google' => array());
         $privateFile = getenv('SEMESTA_AUTH_CONFIG_FILE') ?: '/www/server/php/81/etc/semesta-auth.php';
-        if (is_readable($privateFile)) {
+        if (@is_readable($privateFile)) {
             $private = require $privateFile;
             if (is_array($private)) $config = array_replace_recursive($config, $private);
         }
@@ -697,6 +864,21 @@ class Api extends CI_Controller
             list($section, $key) = explode('.', $path, 2);
             $config[$section][$key] = $value;
         }
+        foreach (array('smtp', 'google') as $section) {
+            $this->externalProviders[$section] = !empty($config[$section]);
+            $this->providerUnreadable[$section] = FALSE;
+            if ($this->externalProviders[$section] || !$this->database_ready() || !$this->db->table_exists('app_settings')) continue;
+            $stored = $this->semesta->get_app_setting('auth_provider_'.$section);
+            $this->providerStored[$section] = $stored;
+            if (!$stored) continue;
+            $saved = NULL;
+            if ($this->settings_key_ready()) {
+                $this->load->library('encryption');
+                $saved = json_decode((string) $this->encryption->decrypt($stored), TRUE);
+            }
+            if (is_array($saved)) $config[$section] = $saved;
+            else $this->providerUnreadable[$section] = TRUE;
+        }
         $config['smtp']['host'] = isset($config['smtp']['host']) ? $config['smtp']['host'] : '';
         $config['smtp']['port'] = isset($config['smtp']['port']) ? (int) $config['smtp']['port'] : 587;
         $config['smtp']['username'] = isset($config['smtp']['username']) ? $config['smtp']['username'] : '';
@@ -706,7 +888,7 @@ class Api extends CI_Controller
         $config['smtp']['from_name'] = isset($config['smtp']['from_name']) ? $config['smtp']['from_name'] : 'Republik WkWkWk';
         $config['google']['client_id'] = isset($config['google']['client_id']) ? $config['google']['client_id'] : '';
         $config['google']['client_secret'] = isset($config['google']['client_secret']) ? $config['google']['client_secret'] : '';
-        return $config;
+        return $this->providerConfig = $config;
     }
 
     private function send_verification_email($email, $token, $display)
@@ -721,11 +903,18 @@ class Api extends CI_Controller
         ));
         $sender = $config['from']; $senderName = $config['from_name'];
         $link = site_url('api?resource=email_verify&token=' . rawurlencode($token));
-        $name = htmlspecialchars($display, ENT_QUOTES, 'UTF-8');
+        require_once APPPATH . 'helpers/verification_email_helper.php';
+        $template = verification_email_template($this->semesta->get_app_setting('verification_email_template'));
+        $body = str_replace('{nama}', $display, $template['body']);
+        $label = $template['linkLabel'];
+        $expiry = 'Tautan berlaku selama 48 jam.';
         $this->email->from($sender, $senderName);
         $this->email->to($email);
-        $this->email->subject('Verifikasi email Republik WkWkWk');
-        $this->email->message('<p>Halo ' . $name . ',</p><p>Klik tautan ini untuk mengaktifkan akun warga:</p><p><a href="' . htmlspecialchars($link, ENT_QUOTES, 'UTF-8') . '">Verifikasi email</a></p><p>Tautan berlaku selama 48 jam.</p>');
+        $this->email->subject($template['subject']);
+        $this->email->message('<p>' . nl2br(htmlspecialchars($body, ENT_QUOTES, 'UTF-8')) . '</p><p><a href="'
+            . htmlspecialchars($link, ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8')
+            . '</a></p><p>' . $expiry . '</p>');
+        $this->email->set_alt_message($body . "\n\n" . $label . "\n" . $link . "\n\n" . $expiry);
         return $this->email->send(FALSE);
     }
 

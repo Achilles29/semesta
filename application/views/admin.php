@@ -7,7 +7,7 @@
     <?php $admin_page = $admin_page ?? 'overview'; ?>
     <?php $map_asset_root = 'public/map-assets/'; ?>
     <?php $avatar_preset_count = count(json_decode(file_get_contents(FCPATH . 'game-src/avatar-v15-presets.json'), TRUE) ?: array()); ?>
-    <?php $admin_titles = array('overview'=>'Ringkasan','avatars'=>'Studio avatar','world'=>'Tata wilayah','shared-world'=>'Dunia bersama','development'=>'Hunian & ekonomi','production'=>'Produksi konten','objects'=>'Galeri objek','ideas'=>'Inbox warga','citizens'=>'Direktori warga','visitors'=>'Log pengunjung','settings'=>'Data & pengaturan'); ?>
+    <?php $admin_titles = array('overview'=>'Ringkasan','avatars'=>'Studio avatar','active-map'=>'Peta warga aktif','world'=>'Tata wilayah','shared-world'=>'Dunia bersama','development'=>'Hunian & ekonomi','production'=>'Produksi konten','objects'=>'Galeri objek','ideas'=>'Inbox warga','citizens'=>'Direktori warga','visitors'=>'Log pengunjung','settings'=>'Data server','settings/email'=>'Email & verifikasi','settings/google'=>'Google SSO'); ?>
     <?php if (!isset($admin_titles[$admin_page])) show_404(); ?>
     <title><?= html_escape($admin_titles[$admin_page]); ?> — Admin Republik Wkwkwk</title>
     <?php
@@ -43,6 +43,7 @@
                 <a href="<?= site_url('admin/overview'); ?>" class="<?= $admin_page === 'overview' ? 'active' : ''; ?>" data-admin-view="overview"><span>⌂</span> Ringkasan</a>
                 <span class="admin-nav-label">DUNIA &amp; WARGA</span>
                 <a href="<?= site_url('admin/avatars'); ?>" class="<?= $admin_page === 'avatars' ? 'active' : ''; ?>" data-admin-view="avatars"><span>♙</span> Studio avatar</a>
+                <a href="<?= site_url('admin/active-map'); ?>" class="<?= $admin_page === 'active-map' ? 'active' : ''; ?>" data-admin-view="active-map"><span>◉</span> Peta warga aktif</a>
                 <a href="<?= site_url('admin/world'); ?>" class="<?= $admin_page === 'world' ? 'active' : ''; ?>" data-admin-view="world"><span>▧</span> Tata wilayah</a>
                 <a href="<?= site_url('admin/shared-world'); ?>" class="<?= $admin_page === 'shared-world' ? 'active' : ''; ?>" data-admin-view="shared-world"><span>◎</span> Dunia bersama</a>
                 <a href="<?= site_url('admin/development'); ?>" class="<?= $admin_page === 'development' ? 'active' : ''; ?>" data-admin-view="development"><span>+</span> Hunian &amp; ekonomi</a>
@@ -53,8 +54,10 @@
                 <a href="<?= site_url('admin/ideas'); ?>" class="<?= $admin_page === 'ideas' ? 'active' : ''; ?>" data-admin-view="ideas"><span>✳</span> Inbox warga <b id="ideasNavCount">—</b></a>
                 <a href="<?= site_url('admin/citizens'); ?>" class="<?= $admin_page === 'citizens' ? 'active' : ''; ?>" data-admin-view="citizens"><span>♙</span> Direktori warga <b id="citizenNavCount">—</b></a>
                 <a href="<?= site_url('admin/visitors'); ?>" class="<?= $admin_page === 'visitors' ? 'active' : ''; ?>" data-admin-view="visitors"><span>◉</span> Log pengunjung <b id="visitorNavCount">—</b></a>
-                <span class="admin-nav-label">SISTEM</span>
-                <a href="<?= site_url('admin/settings'); ?>" class="<?= $admin_page === 'settings' ? 'active' : ''; ?>" data-admin-view="settings"><span>⚙</span> Data & pengaturan</a>
+                <span class="admin-nav-label">DATA &amp; PENGATURAN</span>
+                <a href="<?= site_url('admin/settings'); ?>" class="<?= $admin_page === 'settings' ? 'active' : ''; ?>" data-admin-view="settings"><span>⚙</span> Data server</a>
+                <a href="<?= site_url('admin/settings/email'); ?>" class="<?= $admin_page === 'settings/email' ? 'active' : ''; ?>" data-admin-view="settings/email"><span>✉</span> Email &amp; verifikasi</a>
+                <a href="<?= site_url('admin/settings/google'); ?>" class="<?= $admin_page === 'settings/google' ? 'active' : ''; ?>" data-admin-view="settings/google"><span>G</span> Google SSO</a>
                 <div class="admin-nav-note"><b>AVATAR SYSTEM · V15</b><p>6 profil tubuh.<br><?= $avatar_preset_count ?> racikan siap pakai.<br>Satu sistem dengan game.</p><a href="<?= site_url('admin/avatars'); ?>" data-admin-view="avatars">Jelajahi koleksi ↗</a></div>
             </nav>
             <div class="admin-content">
@@ -66,7 +69,7 @@
     (function () {
         var current = <?= json_encode($admin_page, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
         var adminRoot = new URL(<?= json_encode(site_url('admin/'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>, location.href);
-        var validViews = ['overview','avatars','world','shared-world','development','production','objects','ideas','citizens','visitors','settings'];
+        var validViews = ['overview','avatars','world','active-map','shared-world','development','production','objects','ideas','citizens','visitors','settings','settings/email','settings/google'];
         var navigate = function (name) {
             if (validViews.indexOf(name) < 0) return;
             location.assign(new URL(name, adminRoot).href);

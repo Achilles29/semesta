@@ -44,8 +44,11 @@ class Admin extends CI_Controller
     public function production() { $this->render_page('production'); }
     public function objects() { $this->render_page('objects'); }
     public function ideas() { $this->render_page('ideas'); }
+    public function active_map() { $this->render_page('active-map'); }
     public function citizens() { $this->render_page('citizens'); }
     public function visitors() { $this->render_page('visitors'); }
+    public function settings_email() { $this->render_page('settings/email'); }
+    public function settings_google() { $this->render_page('settings/google'); }
     public function settings() { $this->render_page('settings'); }
 
     private function render_page($page)

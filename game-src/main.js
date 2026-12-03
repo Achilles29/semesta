@@ -8,12 +8,26 @@ import { catalog as AVATAR_V15_CATALOG, presets as FARMER_PRESETS, avatarCharact
 import { createAvatarThumbnails } from './avatar-catalog-thumbnails.js';
 import { WORLD_DESTINATIONS, getWorldPhase, usePublishedWorldPhase } from './republic-world-layout.js';
 import { WORLD_STATE_EVENT, WORLD_SYNC_EVENT, getSharedWorldSnapshot, startSharedWorldSync } from './republic-world-state.js';
-import { mountRepublicAtlas, mountRepublicRegionalMap, regionalLocation, mountRepublicSitePlan, mountRepublicMinimap, mapLocation } from './republic-map.js';
+import { mountRepublicAtlas, mountRepublicRegionalMap, regionalLocation, mountRepublicSitePlan, mountRepublicMinimap, sitePlanBounds, mapLocation } from './republic-map.js';
 
 const $ = (selector) => document.querySelector(selector);
 const API_URL = window.SEMESTA_API_URL || new URL('api', document.baseURI).href;
+async function loadSocialProfiles(nav){
+  try{
+    const res=await fetch(API_URL+'?resource=social_profiles',{cache:'no-store'});
+    if(!res.ok)return;
+    const {profiles}=await res.json();
+    for(const [label,href] of Object.entries(profiles)){
+      const link=document.createElement('a');link.href=href;link.textContent=label;
+      link.target='_blank';link.rel='noopener noreferrer';nav.append(link);
+    }
+    nav.hidden=!nav.querySelector('a');
+  }catch{/* The atlas remains available offline. */}
+}
+const followNav=$('[data-social-follow]');if(followNav)void loadSocialProfiles(followNav);
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const isTypingTarget = (target) => target instanceof Element && !!target.closest('input, textarea, select, [contenteditable="true"], [role="textbox"]');
+const WORLD_LAYOUT_VERSION = 4;
 const GAME_STATE_KEY = 'republik-wkwkwk-state-v2';
 const avatarEmojis = { warga:'🙂',petani:'👩🏽‍🌾',pelajar:'🧑🏻‍🎓',pedagang:'🧑🏽‍🍳',guru:'👩🏻‍🏫','tenaga-kesehatan':'🧑🏻‍⚕️',asn:'🧑🏻‍💼',tni:'🪖',polri:'👮','nelayan':'🛶','pekerja-konstruksi':'👷','pengemudi':'🚗',koki:'🧑🏻‍🍳',relawan:'🦺','penjaga-hutan':'🌳' };
 const avatarLooks = {
@@ -84,12 +98,34 @@ async function renderAvatarPreview(config, { identity = false } = {}) {
     }
   }
 }
-function reportWorldIssue(error) {
+function reportWorldIssue(error, message='Coba muat ulang Jelajah, atau kembali ke peta.') {
   const panel = $('#worldError');
   if (!panel) return;
   const detail = error instanceof Error ? error.message : String(error || 'Kesalahan tidak diketahui');
+  panel.querySelector('[data-world-error-message]').textContent = message;
   panel.querySelector('[data-error-detail]').textContent = detail;
   panel.classList.add('visible');
+}
+document.querySelector('[data-world-reload]')?.addEventListener('click', () => window.location.reload());
+
+async function recoverWorldModule(error, signal) {
+  if (signal.aborted) return;
+  const offline = () => navigator.onLine === false;
+  const show = () => reportWorldIssue(error, offline()
+    ? 'Koneksi terputus. Setelah tersambung, tekan Muat ulang Jelajah.'
+    : 'Berkas Jelajah belum bisa dibuka. Tekan Muat ulang Jelajah untuk mencoba lagi.');
+  show();
+  const entry = document.querySelector('script[data-game-entry]');
+  if (!entry || offline()) return;
+  try {
+    const response = await fetch(window.location.href, {method:'HEAD', cache:'no-store', signal});
+    const release = response.headers.get('X-Semesta-Game');
+    if (!response.ok || signal.aborted || !release || release === new URL(entry.src).pathname.split('/').pop()) return;
+    const key = 'semesta-jelajah-release-retry';
+    if (Date.now() - Number(sessionStorage.getItem(key) || 0) < 60000) return;
+    sessionStorage.setItem(key, String(Date.now()));
+    window.location.reload();
+  } catch { /* The retry button remains available offline or without session storage. */ }
 }
 window.addEventListener('error', (event) => {
   if ($('#exploreScreen')?.classList.contains('active')) reportWorldIssue(event.error || event.message);
@@ -561,9 +597,10 @@ function initWorld() {
   usePublishedWorldPhase();
   const areaMusic=initAreaMusic(),savedState=readGameState();
   let destination=WORLD_DESTINATIONS[savedState.destination]?savedState.destination:'jakarta';
-  let location=savedState.worldLayoutVersion===2?savedState.location||'stage':'stage';
+  let location=savedState.worldLayoutVersion===WORLD_LAYOUT_VERSION?savedState.location||'stage':'stage';
+  let marketWaypoint=null;
   let districtId=regionalLocation(savedState.district,destination).id;
-  let phase=getWorldPhase(),projects=[],facilities=[],lastMap=savedState.lastMap==='city'?'city':'region',returnToExplore=false;
+  let phase=getWorldPhase(),projects=[],facilities=[],starterPlots=[],lastMap=savedState.lastMap==='city'?'city':'region',returnToExplore=false;
   const atlas=mountRepublicAtlas($('#republicAtlas'),{selected:destination,onSelect:id=>{selectDestination(id);showScreen('region');}});
   const regional=mountRepublicRegionalMap($('#regionalMap'),{city:destination,selected:districtId,onSelect:id=>{selectDistrict(id);lastMap='region';showScreen('explore');}});
   const plan=mountRepublicSitePlan($('#cityMapArt'),{city:'jakarta',selected:location,phase,onSelect:(id,{source}={})=>{selectLocation(id);if(source==='map'){lastMap='city';showScreen('explore');}}});
@@ -571,8 +608,33 @@ function initWorld() {
   phaseStatus.innerHTML='<span role="status" data-world-sync>Memuat keadaan dunia dari server…</span><button type="button" data-world-retry hidden>Coba lagi</button>';
   republicMinimap=mountRepublicMinimap($('#republicMinimap'),{city:destination,phase,onOpen:(mode,city)=>{if(mode==='regional')selectDestination(city);showScreen(mode==='regional'?'region':'city');}});
 
-  function applyPhase(next){phase=next;plan.update({phase,projects,facilities});selectLocation(location);$('#worldPhaseStatus').textContent=!getSharedWorldSnapshot()?'MENUNGGU DUNIA SERVER':`${facilities.filter(f=>f.status==='built').length} FASILITAS TERBANGUN · ${phase==='after-day2'?'KOPLAK + SPPG BERDIRI':'PANGGUNG + FONDASI'}`;republicMinimap?.update({city:destination,phase,projects,facilities});}
-  window.addEventListener(WORLD_STATE_EVENT,event=>{projects=event.detail.projects;facilities=event.detail.facilities||[];applyPhase(event.detail.world.phase);});
+  function applyPhase(next){phase=next;plan.update({phase,projects,facilities,starterPlots,ownerNumber:Number(activeCitizen?.id),residenceUnit:Number(activeCitizen?.residenceUnit)||0});selectLocation(location);$('#worldPhaseStatus').textContent=!getSharedWorldSnapshot()?'MENUNGGU DUNIA SERVER':`${facilities.filter(f=>f.status==='built').length} FASILITAS TERBANGUN · ${phase==='after-day2'?'KOPLAK + SPPG BERDIRI':'PANGGUNG + FONDASI'}`;republicMinimap?.update({city:destination,phase,projects,facilities,starterPlots});}
+  let enteredHomeFor=0;
+  function arriveAtHome(){
+    const id=Number(activeCitizen?.id);
+    if(!id||activeCitizen.profile_complete===false||enteredHomeFor===id||!starterPlots.some(p=>p.number===id))return;
+    enteredHomeFor=id;
+    selectDestination('jakarta');lastMap='city';selectLocation(activeCitizen.residenceUnit?'flat-'+activeCitizen.residenceUnit:'subsidy-'+id);showScreen('explore');
+  }
+  function populationLabel(id){
+    const occupied=id==='jakarta'?starterPlots.length:0;
+    const online=getSharedWorldSnapshot()?.cityActivity?.[id]||0;
+    return (occupied?occupied+' rumah warga':'Belum berpenghuni')+' · '+online+' aktif';
+  }
+  function updatePopulation(){
+    for(const pin of document.querySelectorAll('#republicAtlas [data-destination]')){
+      pin.querySelector('small').textContent=populationLabel(pin.dataset.destination);
+      const id=pin.dataset.destination, residents=id==='jakarta'?starterPlots.length:0;
+      pin.querySelector('small').dataset.compact=(residents?residents+' rumah':'Kosong')+' · '+(getSharedWorldSnapshot()?.cityActivity?.[id]||0)+' aktif';
+      pin.setAttribute('aria-label',WORLD_DESTINATIONS[id].name+' · '+populationLabel(id));
+      pin.classList.toggle('populated',pin.dataset.destination==='jakarta'&&starterPlots.length>0);
+    }
+    const label=document.querySelector('#regionPopulation');
+    if(label)label.textContent=populationLabel(destination);
+    const cityLabel=document.querySelector('#cityPopulation');
+    if(cityLabel)cityLabel.textContent=populationLabel('jakarta');
+  }
+  window.addEventListener(WORLD_STATE_EVENT,event=>{projects=event.detail.projects;facilities=event.detail.facilities||[];starterPlots=event.detail.starterPlots||[];applyPhase(event.detail.world.phase);updatePopulation();arriveAtHome();});
   const setSyncStatus=({state,message,hasSnapshot})=>{
     const ready=!!getSharedWorldSnapshot();
     phaseStatus.querySelector('[data-world-sync]').textContent=state==='online'?`Dunia bersama · versi ${getSharedWorldSnapshot().world.version}`:state==='offline'?`${message} ${hasSnapshot?'Menampilkan keadaan terakhir dari server.':''}`:ready?'Memperbarui dunia bersama…':'Memuat keadaan dunia dari server…';
@@ -597,6 +659,7 @@ function initWorld() {
   function selectDistrict(id){
     const district=regionalLocation(id,destination);districtId=district.id;regional.update({city:destination,selected:districtId});
     if(district.city&&WORLD_DESTINATIONS[district.city])destination=district.city;
+    if(getSharedWorldSnapshot())updatePopulation();
     $('#regionTitle').textContent=`Wilayah ${WORLD_DESTINATIONS[destination].name}`;
     $('#regionIntro').textContent=destination==='jakarta'?'Pusat republik dan wilayah sekitarnya: desa, pedesaan, hutan, serta perbukitan.':'Bentang alam di sekitar calon kota. Seluruh kawasan masih belum dibangun.';
     $('#openCapitalPlan').hidden=destination!=='jakarta';
@@ -606,12 +669,12 @@ function initWorld() {
   }
   function updateCity(){
     const data=WORLD_DESTINATIONS.jakarta;$('#cityTitle').textContent=`Denah rinci ${data.name}`;$('#cityCountry').textContent='REPUBLIK WKWKWK · IBU KOTA';
-    $('#cityIntro').textContent='Jalan alun-alun, fondasi permukiman, dan petak rencana pembangunan.';
-    $('#cityCoordinates').textContent='225 × 215 M · DENAH RINCI';
-    plan.update({city:'jakarta',phase,projects,facilities,selected:location});selectLocation(location);applyPhase(phase);
+    const bounds=sitePlanBounds(starterPlots);
+    $('#cityCoordinates').textContent=`${Math.ceil(bounds.maxX-bounds.minX)} × ${Math.ceil(bounds.maxZ-bounds.minZ)} M · DENAH RINCI`;
+    plan.update({city:'jakarta',waypoint:marketWaypoint,phase,projects,facilities,starterPlots,ownerNumber:Number(activeCitizen?.id),residenceUnit:Number(activeCitizen?.residenceUnit)||0,selected:location});selectLocation(location);applyPhase(phase);
   }
   function selectLocation(id){
-    const site=mapLocation('jakarta',id,phase,projects);location=site.id;plan.update({city:'jakarta',phase,projects,facilities,selected:location});
+    const site=mapLocation('jakarta',id,phase,projects,starterPlots);location=site.id;plan.update({city:'jakarta',waypoint:marketWaypoint,phase,projects,facilities,starterPlots,ownerNumber:Number(activeCitizen?.id),residenceUnit:Number(activeCitizen?.residenceUnit)||0,selected:location});
     $('#locationEmoji').textContent='03';$('#locationTitle').textContent=site.name;$('#locationDescription').textContent=site.description;$('#locationTag').textContent=site.tag;
     saveGameState({location});
   }
@@ -620,7 +683,7 @@ function initWorld() {
     if(screen==='explore'&&!getSharedWorldSnapshot()){screen=lastMap;}
     if(screen==='explore'&&activeCitizen?.profile_complete===false){$('#profileButton').click();$('#citizenError').textContent='Lengkapi profesi, jenis kelamin, dan avatar untuk mulai menjadi warga.';return;}
     const wasExploring=$('#exploreScreen').classList.contains('active');
-    if(wasExploring&&screen!=='explore'){const current=activeRepublicWorld?.getState();if(current)saveGameState({worldLayoutVersion:2,playerPosition:current.position,playerYaw:current.yaw});}
+    if(wasExploring&&screen!=='explore'){const current=activeRepublicWorld?.getState();marketWaypoint=current?.waypoint?.location?current.waypoint:null;if(current)saveGameState({worldLayoutVersion:WORLD_LAYOUT_VERSION,playerPosition:current.position,playerYaw:current.yaw});}
     if(screen==='city'&&wasExploring)returnToExplore=true;else if(screen!=='city')returnToExplore=false;
     if(screen!=='explore')stopArea();
     for(const id of ['world','region','city','explore'])$(`#${id}Screen`).classList.toggle('active',screen===id);
@@ -631,8 +694,8 @@ function initWorld() {
     if(screen==='city'){lastMap='city';destination='jakarta';regional.update({city:destination});updateCity();}
     saveGameState({screen,destination,location,district:districtId,lastMap,region:'kota'});
     if(screen==='explore'){
-      const site=lastMap==='city'?mapLocation('jakarta',location,phase,projects):regionalLocation(districtId,destination);
-      const latestState=readGameState(),restorePosition=restore&&latestState.worldLayoutVersion===2?latestState.playerPosition:null;
+      const site=lastMap==='city'?mapLocation('jakarta',location,phase,projects,starterPlots):regionalLocation(districtId,destination);
+      const latestState=readGameState(),restorePosition=restore&&latestState.worldLayoutVersion===WORLD_LAYOUT_VERSION?latestState.playerPosition:null;
       $('#exploreCityName').textContent=WORLD_DESTINATIONS[destination].name.toUpperCase();$('#exploreLocationName').textContent=site.name.toUpperCase();
       areaMusic.play('kota');runArea({id:'kota',name:site.name,entry:restorePosition?{...restorePosition,yaw:latestState.playerYaw||0}:site.entry},WORLD_DESTINATIONS[destination]);
     }
@@ -649,8 +712,15 @@ function initWorld() {
   $('#captureButton').addEventListener('click',()=>document.body.classList.add('capture-mode'));
   $('#exitCapture').addEventListener('click',()=>document.body.classList.remove('capture-mode'));
   window.addEventListener('keydown',event=>{if(event.code==='Escape')document.body.classList.remove('capture-mode');});
+  window.addEventListener('semesta:residence-change',event=>{
+    if(Number(activeCitizen?.id)!==event.detail.citizenId)return;
+    activeCitizen.residenceUnit=event.detail.unit;
+    plan.update({residenceUnit:event.detail.unit});
+  });
   window.addEventListener('semesta:citizen-change',event=>{
-    selectLocation(location);
+    marketWaypoint=null;plan.update({waypoint:null});
+    if(!event.detail?.citizen)enteredHomeFor=0;
+    selectLocation(location);arriveAtHome();
     // A restored world can start before the account request finishes. Revoke
     // exploration as soon as that request reveals an incomplete profile.
     if(event.detail?.citizen?.profile_complete===false&&$('#exploreScreen').classList.contains('active')){
@@ -666,7 +736,7 @@ function initWorld() {
   window.addEventListener('click',cancelRestore,{once:true});window.addEventListener('keydown',cancelRestore,{once:true});
   worldSync.ready.then(snapshot=>{
     window.removeEventListener('click',cancelRestore);window.removeEventListener('keydown',cancelRestore);
-    if(snapshot&&screen==='explore'&&restoreUntouched)showScreen('explore',{restore:true});
+    if(snapshot&&screen==='explore'&&restoreUntouched&&!enteredHomeFor)showScreen('explore',{restore:true});
   });
 }
 
@@ -678,10 +748,13 @@ async function runRepublicArea(place,city){
   disposeActiveArea=()=>{events.abort();controller?.dispose();loading.remove();document.body.classList.remove('republic-openworld-active');if(activeRepublicWorld===controller)activeRepublicWorld=null;};
   $('#worldError').classList.remove('visible');$('#worldFallback')?.remove();$('#world').style.display='';document.body.classList.remove('capture-mode');
   try{
-    const {mountRepublicOpenWorld}=await import('./republic-openworld.js');
+    let worldModule;
+    try { worldModule=await import('./republic-openworld.js'); }
+    catch(error) { await recoverWorldModule(error, events.signal);return; }
+    const {mountRepublicOpenWorld}=worldModule;
     if(events.signal.aborted||runToken!==areaRunToken)return;
     controller=await mountRepublicOpenWorld({canvas:$('#world'),city:city.id,entry:place.entry,events,apiUrl:API_URL,activeCitizen,
-      onState(state){if(events.signal.aborted||runToken!==areaRunToken)return;republicMinimap?.update(state);saveGameState({worldLayoutVersion:2,playerPosition:state.position,playerYaw:state.yaw,cameraZoom:state.zoom});},
+      onState(state){if(events.signal.aborted||runToken!==areaRunToken)return;republicMinimap?.update(state);saveGameState({worldLayoutVersion:WORLD_LAYOUT_VERSION,playerPosition:state.position,playerYaw:state.yaw,cameraZoom:state.zoom});},
       onError(error){if(!events.signal.aborted)reportWorldIssue(error);},
     });
     if(events.signal.aborted||runToken!==areaRunToken){controller.dispose();return;}activeRepublicWorld=controller;

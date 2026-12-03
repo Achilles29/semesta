@@ -10,6 +10,31 @@ function updateAdminQuery(values) {
   });
   history.replaceState(history.state, '', url);
 }
+async function initSocialSettings(){
+  const form=$('[data-social-settings]');if(!form)return;
+  const status=form.querySelector('[role=status]'),save=form.querySelector('[type=submit]');
+  const url=API_URL+'?resource=social_profiles_admin';
+  async function request(options){
+    const response=await fetch(url,{cache:'no-store',...options}),body=await response.json();
+    if(!response.ok)throw Error(body.error||'Tautan gagal dimuat.');return body;
+  }
+  try{
+    let data=await request();
+    for(const platform of data.platforms){
+      const label=document.createElement('label'),input=document.createElement('input');
+      label.textContent=platform;input.type='url';input.name=platform;input.maxLength=1024;
+      input.value=data.profiles[platform]||'';label.append(input);form.querySelector('[data-social-fields]').append(label);
+    }
+    status.textContent='';save.disabled=false;
+    form.onsubmit=async e=>{
+      e.preventDefault();save.disabled=true;status.textContent='Menyimpan…';
+      try{
+        data=await request({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({profiles:Object.fromEntries(new FormData(form)),csrfToken:data.csrfToken,revision:data.revision})});
+        status.textContent='Tautan tersimpan di peta dunia.';
+      }catch(error){status.textContent=error.message;}finally{save.disabled=false;}
+    };
+  }catch(error){status.textContent=error.message;}
+}
 async function initIdeasInbox() {
   const form = $('#ideaForm'); const status = $('#ideaStatus'); const list = $('#ideaList');
   let ideas = []; let sourceInitialized = false; const search = $('#ideaSearch'); const statusFilter = $('#ideaFilterStatus'); const sourceFilter = $('#ideaFilterSource');
@@ -143,11 +168,11 @@ async function initCitizenDirectory() {
       list.replaceChildren();
       if (!result.citizens?.length) { list.append(make('p','citizen-admin-empty','Belum ada akun yang cocok dengan pencarian ini.')); status.textContent = 'Direktori warga siap.'; return; }
       result.citizens.forEach((citizen) => {
-        const card = make('article','citizen-admin-row');
+        const card = make('article','citizen-admin-row'); card.dataset.citizenId=String(citizen.id);
         const identity = make('div','citizen-admin-identity'); const name = make('b','',citizen.display_name || 'Warga');
         const handle = make('span','',`@${citizen.username}`); const email = make('span','citizen-admin-email',citizen.email); identity.append(name,handle,email);
         const badges = make('div','citizen-admin-badges'); badges.append(make('span',`citizen-account-badge ${Number(citizen.is_active)?'active':'inactive'}`,Number(citizen.is_active)?'AKTIF':'NONAKTIF')); badges.append(make('span',`citizen-email-badge ${Number(citizen.email_verified)?'verified':'pending'}`,Number(citizen.email_verified)?'EMAIL TERVERIFIKASI':'EMAIL MENUNGGU'));
-        const details = make('div','citizen-admin-details'); const joined=String(citizen.created_at||'').slice(0,10); details.append(make('span','',`${citizen.occupation_label || 'Pekerjaan belum diisi'} · ${citizen.avatar_label || 'Warga umum'}`),make('span','',`Bergabung ${joined || '—'}`),make('span',`citizen-online ${Number(citizen.is_online)?'online':''}`,Number(citizen.is_online)?'● Sedang menjelajah':'○ Tidak sedang menjelajah'));
+        const details = make('div','citizen-admin-details'); const joined=String(citizen.created_at||'').slice(0,10); details.append(make('span','',`${citizen.occupation_label || 'Pekerjaan belum diisi'} · ${citizen.avatar_label || 'Warga umum'}`),make('span','',`Bergabung ${joined || '—'}`),make('span',`citizen-online ${Number(citizen.is_online)?'online':''}`,Number(citizen.is_online)===2?'● Di rumah':Number(citizen.is_online)?'● Sedang menjelajah':'○ Tidak sedang menjelajah'));
         const personal = make('details','citizen-admin-personal'); const summary = make('summary','','Lihat biodata privat'); const personalContent = make('div','citizen-admin-personal-content'); personal.append(summary,personalContent);
         personal.addEventListener('toggle',async()=>{if(!personal.open||personal.dataset.loaded)return;personal.dataset.loaded='loading';personalContent.textContent='Memuat biodata…';try{const response=await fetch(`${API_URL}?resource=citizen_admin_detail&id=${Number(citizen.id)}`,{headers:{Accept:'application/json'}});const data=await response.json();if(!response.ok)throw new Error(data.error||'Biodata tidak dapat dimuat.');const profile=data.citizen;const values=[['Jenis kelamin',profile.gender_label],['Agama/kepercayaan',profile.religion_label],['Tempat lahir',[profile.birth_city,profile.birth_province_label].filter(Boolean).join(', ')],['Tanggal lahir',profile.birth_date],['Pekerjaan',profile.occupation_label],['Pendidikan',profile.education_label],['Domisili',[profile.domicile_city,profile.domicile_province_label].filter(Boolean).join(', ')],['Gaya avatar',profile.avatar_label]];const dl=make('dl','');values.forEach(([label,value])=>{const group=make('div','');group.append(make('dt','',label),make('dd','',value||'Belum diisi'));dl.append(group);});personalContent.replaceChildren(dl);personal.dataset.loaded='true';}catch(error){personalContent.textContent=error.message;personal.dataset.loaded='';}});
         const action = make('button',`citizen-admin-toggle ${Number(citizen.is_active)?'deactivate':'activate'}`,Number(citizen.is_active)?'NONAKTIFKAN':'AKTIFKAN KEMBALI'); action.type='button'; action.addEventListener('click',async()=>{
@@ -168,34 +193,95 @@ async function initCitizenDirectory() {
   $('#citizenAdminPrev').addEventListener('click',()=>{if(page>1){page--;load().then(syncUrl);}});
   $('#citizenAdminNext').addEventListener('click',()=>{if(page<pages){page++;load().then(syncUrl);}});
   await load();
+  // Refresh only presence badges so an open biodata panel or search is not
+  // interrupted while the administrator watches the directory.
+  let refreshingPresence=false;
+  const refreshPresence=async()=>{
+    if(document.hidden||refreshingPresence)return;
+    refreshingPresence=true;
+    try{
+      const response=await fetch(API_URL+'?resource=active_players',{headers:{Accept:'application/json'},cache:'no-store'});
+      if(!response.ok)return;
+      const {players}=await response.json();
+      const byId=new Map(players.map(player=>[Number(player.id),player]));
+      for(const row of list.querySelectorAll('[data-citizen-id]')){
+        const player=byId.get(Number(row.dataset.citizenId));
+        const badge=row.querySelector('.citizen-online');
+        badge.classList.toggle('online',!!player);
+        badge.textContent=player?.inside?'● Di rumah':player?'● Sedang menjelajah':'○ Tidak sedang menjelajah';
+      }
+    }catch{}finally{refreshingPresence=false;}
+  };
+  const presenceTimer=window.setInterval(refreshPresence,5000);
+  window.addEventListener('pagehide',()=>window.clearInterval(presenceTimer),{once:true});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshPresence();});
 }
 
-async function initMailSettings() {
-  const form = $('#mailSettingsForm');
-  const status = $('#mailSettingsStatus');
-  if (!form || !status) return;
-  const verification = form.elements.requireEmailVerification;
-  const show = (settings) => {
-    verification.checked = !!settings.requireEmailVerification;
-    status.textContent = `${settings.smtpConfigured ? `SMTP terkonfigurasi · ${settings.sender || 'pengirim tersetel'}` : 'SMTP belum disetel.'} · Google SSO ${settings.googleSsoConfigured ? 'terkonfigurasi; uji login nyata tetap diperlukan' : 'menunggu OAuth Client ID dan Secret'}`;
-    status.classList.toggle('ready', !!settings.smtpConfigured);
-  };
+async function initProviderSettings() {
+  const forms = [...document.querySelectorAll('[data-settings-form]')];
+  let csrfToken;
+  function render(form, data, saved = false) {
+    const section = form.dataset.settingsForm;
+    const status = form.querySelector('[role=status]');
+    const controls = form.querySelector('fieldset');
+    controls.disabled = false;
+    let message;
+    if (section === 'verification') {
+      form.elements.requireEmailVerification.checked = data.requireEmailVerification;
+      message = data.requireEmailVerification ? 'Verifikasi wajib aktif.' : 'Verifikasi wajib nonaktif.';
+    } else if (section === 'emailTemplate') {
+      for (const [key, value] of Object.entries(data.emailTemplate)) form.elements.namedItem(key).value = value;
+      form.dataset.revision = data.revision.emailTemplate;
+      message = 'Digunakan untuk pendaftaran dan kirim ulang verifikasi.';
+    } else {
+      for (const [key, value] of Object.entries(data[section])) form.elements.namedItem(key).value = value;
+      form.dataset.revision = data.revision[section];
+      const secret = form.querySelector('input[type=password]');
+      secret.value = '';
+      secret.required = !data[section + 'HasSecret'];
+      secret.placeholder = secret.required ? 'Isi saat menyimpan' : 'Kosongkan untuk mempertahankan';
+      const configured = section === 'smtp' ? data.smtpConfigured : data.googleSsoConfigured;
+      message = configured ? 'Konfigurasi lengkap. Ikuti panduan untuk menguji layanan.' : 'Layanan belum siap.';
+      if (data.unreadable[section]) message = 'Konfigurasi tersimpan gagal dibaca. Periksa kunci server atau isi kembali semua data.';
+      if (data.external[section] || !data.keyReady) {
+        controls.disabled = true;
+        message += data.external[section] ? ' Konfigurasi dikelola lewat environment atau berkas privat server.' : ' Siapkan kunci enkripsi privat di server.';
+      }
+    }
+    status.textContent = (saved ? 'Tersimpan. ' : '') + message;
+  }
   try {
-    const response = await fetch(`${API_URL}?resource=settings`, { headers: { Accept: 'application/json' } });
-    const settings = await response.json();
-    if (!response.ok) throw new Error(settings.error || 'Gagal memuat pengaturan email.');
-    show(settings);
-  } catch (error) { status.textContent = error.message; status.classList.add('error'); }
-  form.addEventListener('submit', async (event) => {
+    const response = await fetch(API_URL + '?resource=settings', {cache:'no-store'});
+    const data = await response.json();
+    if (!response.ok) throw Error(data.error || 'Pengaturan gagal dimuat.');
+    csrfToken = data.csrfToken;
+    for (const form of forms) render(form, data);
+  } catch (error) {
+    for (const form of forms) form.querySelector('[role=status]').textContent = error.message;
+    return;
+  }
+  for (const form of forms) form.addEventListener('submit', async event => {
     event.preventDefault();
-    status.classList.remove('error');
-    status.textContent = 'Menyimpan pengaturan…';
+    const section = form.dataset.settingsForm;
+    const payload = {resource:'settings', section, csrfToken};
+    if (section === 'verification') payload.requireEmailVerification = form.elements.requireEmailVerification.checked;
+    else {
+      payload.revision = form.dataset.revision;
+      payload.fields = Object.fromEntries(new FormData(form));
+    }
+    const controls = form.querySelector('fieldset');
+    const status = form.querySelector('[role=status]');
+    controls.disabled = true;
+    status.textContent = 'Menyimpan…';
     try {
-      const response = await fetch(`${API_URL}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ resource: 'settings', requireEmailVerification: verification.checked }) });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Pengaturan tidak berhasil disimpan.');
-      show(result); status.textContent = result.requireEmailVerification ? 'Verifikasi email diwajibkan untuk pendaftaran baru.' : 'Pendaftaran email tidak mewajibkan verifikasi.';
-    } catch (error) { status.textContent = error.message; status.classList.add('error'); }
+      const response = await fetch(API_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+      const data = await response.json();
+      if (!response.ok) throw Error(data.error || 'Pengaturan gagal disimpan.');
+      render(form, data, true);
+    } catch (error) {
+      controls.disabled = false;
+      status.textContent = error.message;
+    }
   });
 }
 
@@ -554,7 +640,15 @@ function initProductionStudio() {
   const open=async()=>{
     if(mounting||instance||!document.querySelector('#adminView-production')?.classList.contains('active'))return;
     mounting=true;host.textContent='Membuka studio produksi…';
-    try{const {mountProductionStudio}=await import('./production-studio.js');instance=mountProductionStudio(host);}
+    try {
+      const [{mountProductionStudio}, socialProfiles] = await Promise.all([
+        import('./production-studio.js'),
+        fetch(API_URL+'?resource=social_profiles', {cache:'no-store', signal:AbortSignal.timeout(4000)})
+          .then(response => response.ok ? response.json() : {})
+          .then(settings => settings.profiles || {}).catch(() => ({}))
+      ]);
+      instance=mountProductionStudio(host,{socialProfiles});
+    }
     catch(error){host.textContent=`Studio belum dapat dibuka: ${error.message}. Muat ulang untuk mencoba lagi.`;}
     finally{mounting=false;}
   };
@@ -592,7 +686,9 @@ if(document.body.classList.contains('admin-body')){
   if(page==='production')initProductionStudio();
   if(page==='objects')void initObjectGallery().catch(error=>{$('#objectGalleryCount').textContent=`Galeri belum dapat dibuka: ${error.message}`;});
   if(page==='ideas')void initIdeasInbox();
+  if(page==='active-map')import('./admin-active-map.js').then(m=>m.mountActiveMap(API_URL));
   if(page==='citizens')void initCitizenDirectory();
   if(page==='visitors')void initVisitorLogs();
-  if(page==='settings'){void initSettingsStatus();void initMailSettings();}
+  if(page==='settings'){void initSettingsStatus();void initSocialSettings();}
+  if(page==='settings/email'||page==='settings/google')void initProviderSettings();
 }

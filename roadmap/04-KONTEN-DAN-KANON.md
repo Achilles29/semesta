@@ -1,6 +1,14 @@
 # Konten, kanon dan game
 
-## Episode aktif: Day 3 R3 pendek
+## Keputusan editorial Day 4, 2 Desember 2026
+
+Episode yang terpasang di Studio memakai pengumuman upah Jakartawa, keinginan Sari menabung untuk mesin jahit, janji pribadi Pasca, arisan Bu Ida dan pesanan bordir “PB”. Lima adegan berujung pada ajakan mengusulkan bahasan, acara atau pembangunan. Upah, transaksi dan rumah dalam episode adalah keadaan set. Edisi R5 berjalan 63,93 detik. Narator, Sari, Demian dan Pasca menggunakan suara seri. Bu Ida memakai sanggul hitam dengan suara Indonesia Gadis. Percakapan di lapak dan penawaran bordir memadukan ujaran dan pesan tertulis. [Lembar scene dan suara R5](../docs/script/004-day-4-saya-gandakan-ringkas.md)
+
+## Riwayat R3 · Day 4, Satu Orang, Satu Sendok
+
+Headline harga cabai Indonesia, 1 Desember 2026, mendasari satire warung Jakartawa. Bu Ida membagi sambal untuk sepuluh nasi pesanan rapat. Pasca menjanjikan satu sendok, mengecilkan sendok, lalu harus menambah uang belanja ketika ketahuan memesan ekstra pedas. Demian memperlihatkan perbedaan foto jarak dekat dan porsi asli. Harga, transaksi dan alur game memakai mekanisme masing-masing. [Naskah dan sumber headline](../docs/script/004-day-4-satu-orang-satu-sendok.md)
+
+## Riwayat Day 3 R3 pendek
 
 **33 shot / 113,48 detik, 21 dialog**, sudah terpasang menggantikan versi panjang. Narator tiga bagian; Sari memandu daftar/profesi/avatar/Kartu Warga, subsidi dan 1.000 koin, jelajah/chat/tugas Bu Rani serta usulan pembangunan. Oke Gas mengiringi montase 20 detik tanpa narator; papan rumah Demian terbaca sebelum reaksi; akhir mengembalikan kredit kepada Climenzo. Antarmuka merupakan simulasi berlabel; bukti fitur lokal tidak menggantikan smoke test domain server. Review dengar/MP4 penuh tetap terbuka. Gedung ekonomi tidak dibangun dalam montase R3; alur usaha penuh tidak diiklankan sebagai aktif. Playback tetap tidak memublikasikan fase dunia.
 

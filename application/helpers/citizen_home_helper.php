@@ -10,7 +10,7 @@ class Citizen_home_error extends RuntimeException
 
 function citizen_home_payload(array $payload)
 {
-    $actions = array('accept_delivery','deliver','enter_home','leave_home','place_decoration','remove_decoration');
+    $actions = array('accept_delivery','deliver','enter_home','leave_home','place_decoration','remove_decoration','read_welcome_v1');
     if (!isset($payload['action']) || !in_array($payload['action'],$actions,TRUE)) throw new Citizen_home_error('Aksi hunian tidak dikenal.');
     $placement = in_array($payload['action'],array('place_decoration','remove_decoration'),TRUE);
     $allowed = array('resource','action','requestId','csrfToken'); if ($placement) $allowed[] = 'slotId';

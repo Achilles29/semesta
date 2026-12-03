@@ -9,7 +9,7 @@ const releaseRoot='assets/game/';
 const stateName=releaseRoot+'.semesta-build.json',manifestName=releaseRoot+'.vite/manifest.json';
 const releasePaths=[releaseRoot+'assets',manifestName,stateName];
 const inputs=['game-src/','public/','package.json','package-lock.json','vite.config.js',
-  '.githooks/','tools/git-auto-build.mjs','tools/install-git-hooks.mjs','.gitignore','.gitattributes'];
+  '.githooks/','tools/git-auto-build.mjs','tools/publish-game-build.mjs','tools/install-git-hooks.mjs','.gitignore','.gitattributes'];
 const sha=data=>createHash('sha256').update(data).digest('hex');
 
 function git(args,{binary=false,allowFailure=false}={}){

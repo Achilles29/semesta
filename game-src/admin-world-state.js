@@ -86,7 +86,7 @@ export function mountAdminWorldState(host,{apiUrl=globalThis.window?.SEMESTA_API
     history.replaceChildren();
     for(const item of data.history){
       const row=make('li','aw-history-item'),heading=make('div','aw-history-heading');
-      const action=item.action==='activate_project'?'Aktivasi proyek':item.action==='publish'?'Publikasi fase':item.action==='publish_facilities'?'Publikasi fasilitas':item.action==='set_project_status'?'Perubahan status proyek':item.action==='complete_project'?'Proyek selesai':'Perubahan dunia';
+      const action=item.action==='place_asset'?'Penempatan aset Jakartawa':item.action==='activate_project'?'Aktivasi proyek':item.action==='publish'?'Publikasi fase':item.action==='publish_facilities'?'Publikasi fasilitas':item.action==='set_project_status'?'Perubahan status proyek':item.action==='complete_project'?'Proyek selesai':'Perubahan dunia';
       heading.append(make('b','',action));if(item.version||item.worldVersion)heading.append(make('span','',`v${item.version??item.worldVersion}`));
       const actor=item.actorName||item.actor||'Sistem',time=timestamp(item.createdAt||item.publishedAt);
       row.append(heading,make('p','aw-history-meta',`${actor} · ${time}`));

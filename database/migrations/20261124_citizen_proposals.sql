@@ -7,4 +7,4 @@ CREATE TABLE IF NOT EXISTS citizen_proposals (
  PRIMARY KEY (citizen_id, request_id),
  UNIQUE KEY proposal_idea (idea_public_id),
  KEY proposal_rate (citizen_id, created_at)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

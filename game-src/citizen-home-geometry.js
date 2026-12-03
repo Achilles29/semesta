@@ -109,7 +109,7 @@ export function createCitizenHomeGeometry({scene} = {}) {
 }
 
 /** Account-free room template shared by runtime and offline inspection. */
-export function createCitizenRoomGeometry({scene, decorationPlaced = false, kind = 'room'} = {}) {
+export function createCitizenRoomGeometry({scene, decorationPlaced = false, kind = 'room', unit} = {}) {
   const kit = geometryKit('CitizenPrivateRoom', scene), {root, box, mesh, group} = kit;
   const room = group(root, 'RoomTemplate');
   box(room, 'Floor', '#caad82', [0, -.1, 0], [7, .2, 6]);
@@ -138,14 +138,22 @@ export function createCitizenRoomGeometry({scene, decorationPlaced = false, kind
   box(room, 'WovenRug', '#d6a56f', [0, .015, .95], [2.75,.03,1.6]);
   box(room, 'RugStripe', '#f4dfb7', [0, .035, .5], [2.6,.01,.1]);
   box(room, 'RugStripe', '#f4dfb7', [0, .035, 1.4], [2.6,.01,.1]);
-  if (kind === 'subsidy') {
+  if (kind === 'subsidy' || kind === 'apartment') {
     // A cutaway starter house, with a separate living area, kitchenette and
     // front terrace. Existing earned furniture stays in the bedroom template.
-    box(room,'SubsidyYard','#91ac73',[1,-.27,1],[12,.16,12]);
+    if(kind==='subsidy')box(room,'SubsidyYard','#91ac73',[1,-.27,1],[12,.16,12]);
     box(room,'LivingFloor','#dbccb1',[5.4,-.1,0],[3.8,.2,6]);
     box(room,'LivingBackWall','#f3e4c7',[5.4,1.5,-3],[3.8,3,.14]);
     box(room,'BedroomDivider','#ded3bd',[3.48,1.4,-1.85],[.12,2.8,2.3]);
     box(room,'Terrace','#c6b99e',[1.9,-.07,4],[10.8,.14,2]);
+    if(kind==='apartment'){
+      box(room,'BalconyRail','#496675',[1.9,1.04,4.87],[10.8,.09,.09]);
+      for(let x=-3.4;x<7.4;x+=.65)box(room,'Baluster','#687f88',[x,.51,4.87],[.045,1,.045]);
+      box(room,'CityWindow','#a7d7e3',[5.4,1.99,-2.89],[3.4,1.52,.07]);
+      for(const [i,h] of [.45,.71,.37,.82,.6,.32,.51].entries())
+        box(room,'Skyline','#688996',[4.02+i*.46,1.25+h/2,-2.83],[.36,h,.035]);
+      kit.sign(room,'JR-'+unit,[1.8,2.58,-2.83],1,.32);
+    }
     for(const x of [-3.4,7.2]) box(room,'PorchColumn','#f3e4c7',[x,1.4,4.7],[.16,2.8,.16]);
     box(room,'PorchBeam','#9a6450',[1.9,2.78,4.7],[10.8,.18,.18]);
     box(room,'PorchStep','#b3a78c',[1.9,-.16,5.2],[2.4,.14,.6]);
@@ -157,8 +165,27 @@ export function createCitizenRoomGeometry({scene, decorationPlaced = false, kind
     box(room,'KitchenTop','#e8e5d6',[5.5,1.04,-2.4],[2.6,.1,1.05]);
     box(room,'KitchenSink','#74939b',[5.95,1.1,-2.4],[.65,.02,.55]);
     box(room,'Cooktop','#4d5753',[4.85,1.11,-2.4],[.65,.04,.65]);
-    const roof=box(room,'CutawayRoof','#a55d49',[1.9,3.2,-2.6],[10.8,.14,1.2]);roof.rotation.x=-.22;
+    box(room,'Fridge','#a6c5c0',[6.96,.84,-2.45],[.68,1.68,.85]);
+    box(room,'FridgeHandle','#eae7d8',[6.73,.93,-1.99],[.06,.45,.08]);
+    box(room,'Wardrobe','#aa805a',[-2.65,1.12,1.85],[1.35,2.24,.76]);
+    box(room,'Kettle','#bd754f',[4.85,1.31,-2.4],[.36,.35,.32]);
+    box(room,'TeaSteam','#fff8db',[4.85,1.62,-2.4],[.09,.27,.09]);
+
+
+    if(kind==='subsidy'){const roof=box(room,'CutawayRoof','#a55d49',[1.9,3.2,-2.6],[10.8,.14,1.2]);roof.rotation.x=-.22;}
   }
+  const book=group(room,'OpenBook',[2.2,1.035,-1.65]);
+  for(const side of [-1,1]){
+    const page=box(book,'Halaman','#f6e9c8',[side*.12,0,0],[.24,.025,.29]);
+    page.rotation.z=-side*.12;
+  }
+  box(room,'BedsideGlow','#ffcf66',[-3,.98,-1.85],[.32,.33,.32]).visible=false;
+  book.visible=false;
+  if(kind==='room')box(room,'Kettle','#bd754f',[2.85,1.17,-1.92],[.22,.28,.23]);
+  const kettle=room.getObjectByName('Kettle');
+  const cup=box(room,'TeaCup','#ecdbc0',[kettle.position.x+.22,kind==='room'?1.09:1.19,kettle.position.z+.17],[.14,.16,.14]);
+  const steam=room.getObjectByName('TeaSteam')||box(room,'TeaSteam','#fff8db',[cup.position.x,cup.position.y+.23,cup.position.z],[.055,.22,.055]);
+  steam.visible=false;
   const shelf = group(room, 'WelcomeShelf', [2.65, 0, .7]); shelf.userData.slotId = HOME_LAYOUT.slotId;
   box(shelf, 'ShelfTop', '#b68f61', [0,.92,0], [1.1,.13,.8]);
   box(shelf, 'ShelfBottom', '#b68f61', [0,.23,0], [1.1,.12,.8]);
@@ -176,4 +203,59 @@ export function createCitizenRoomGeometry({scene, decorationPlaced = false, kind
   function applyState(state) {plant.visible = !!state?.decorationPlaced;}
   applyState({decorationPlaced});
   return {root, slot: shelf, plant, applyState, dispose: kit.dispose};
+}
+
+export function createPublicRoomGeometry({scene,facility}){
+  const kit=geometryKit('Interior_'+facility.id,scene),{root,box,sign}=kit;
+  const obstacles=[];
+  const prop=(name,color,x,z,w,h,d)=>{
+    box(root,name,color,[x,h/2,z],[w,h,d]);
+    obstacles.push([x-w/2-.2,x+w/2+.2,z-d/2-.2,z+d/2+.2]);
+  };
+  const timber='#986e49',stone='#e5dac3',fabric='#63928b';
+  box(root,'Lantai','#d6c6ab',[0,-.1,0],[14,.2,12]);
+  for(let x=-6;x<=6;x+=2)box(root,'Nat','#bdaf95',[x,.003,0],[.018,.006,12]);
+  for(let z=-5;z<=5;z+=2)box(root,'Nat','#bdaf95',[0,.004,z],[14,.006,.018]);
+  box(root,'Dinding',stone,[0,1.9,-6],[14,3.8,.2]);
+  for(const x of [-7,7]){
+    box(root,'DindingSamping','#cfbf9f',[x,1.2,0],[.16,2.4,12]);
+    for(const z of [-4,0,4])box(root,'Jendela','#9fc9cd',[x*.985,1.6,z],[.12,1.3,2.3]);
+  }
+  sign(root,facility.name,[0,2.65,-5.81],6,1);
+  const c=facility.category;
+  if(c==='worship'){
+    box(root,'Karpet','#6e9279',[0,.025,0],[3,.05,9]);
+    for(const x of [-4,4])for(const z of [-2,1,3]){
+      if(facility.id==='masjid')box(root,'Sajadah','#71968b',[x,.03,z],[3,.06,1.3]);
+      else if(facility.id.startsWith('gereja'))prop('Bangku',timber,x,z,3,.55,.65);
+      else if(facility.id==='vihara')box(root,'BantalanDuduk','#bc9667',[x,.09,z],[1,.18,.85]);
+    }
+    if(['pura','kelenteng'].includes(facility.id)){
+      for(const side of [-1,1])prop('Pilar',facility.id==='kelenteng'?'#aa4638':'#68695e',side*4,-2,.6,2.9,.6);
+      prop('MejaUtama','#98734d',0,-4,3,.9,1);
+    }
+  }else if(c==='economy'||facility.id==='apotek'){
+    for(const x of [-4.8,4.8])for(const z of [-2,2]){
+      prop('Rak',timber,x,z,2.4,1.4,1);
+      for(let i=0;i<4;i++)box(root,'Barang',['#c58258','#799768','#d4b46a','#9ab7b6'][i],[x-.8+i*.5,1.65,z],[.38,.5,.5]);
+    }
+    prop('Kasir',fabric,-2,-4,3,1,.9);
+  }else if(['assembly','education','government'].includes(c)){
+    prop('Podium',timber,0,-4,2.2,1.2,1);
+    for(const x of [-3,3])for(const z of [-1,1.8])prop('Meja',timber,x,z,3.3,.85,.8);
+  }else if(c==='health'){
+    prop('Resepsionis',fabric,0,-3.7,4,1,.95);
+    for(const x of [-4,4])for(const z of [-1,1.6])prop('KursiTunggu','#72949d',x,z,2.5,.6,.8);
+    box(root,'AksenMedis','#438b86',[0,2.3,-5.81],[1,.28,.12]);
+    box(root,'AksenMedis','#438b86',[0,2.3,-5.8],[.28,1,.12]);
+  }else if(c==='park'||c==='sport'){
+    for(const x of [-4,4])for(const z of [-2,1])prop('Bangku',timber,x,z,3,.55,.9);
+    box(root,'Jalur','#8ea98a',[0,.02,0],[2.3,.04,10]);
+  }else{
+    prop('Meja',timber,-2,-3.8,4,1,.95);
+    for(const x of [-4.6,4.6])for(const z of [-1,2])prop('TempatDuduk',fabric,x,z,2.4,.65,1);
+    prop('Lemari','#af9b79',4,-4.7,2.1,1.8,.8);
+  }
+  box(root,'KesetPintu','#af7752',[0,.025,4.8],[2.5,.05,1.2]);
+  return {root,obstacles,applyState(){},dispose:kit.dispose};
 }

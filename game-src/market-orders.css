@@ -1,0 +1,9 @@
+.market-orders{box-sizing:border-box;width:min(450px,calc(100% - 24px));max-height:82dvh;overflow:auto;overscroll-behavior:contain;border:1px solid #a5b3a4;border-radius:16px;padding:16px 20px 20px;background:#fffbef;color:#203f37;font:15px/1.45 system-ui,sans-serif}
+.market-orders::backdrop{background:#122d35a8}.market-orders header{display:flex;gap:14px;align-items:center;justify-content:space-between}
+.market-orders h2,.market-orders h3{margin:0}.market-orders h2{font-size:21px}.market-orders h3{margin-top:.6em;font-size:16px}.market-orders p{margin:.45em 0}
+.market-orders [role=status]:not(:empty){padding:10px;background:#e4eddb;border-radius:8px}.market-orders article{margin-top:12px;padding:10px 0 0;border-top:1px solid #d7d9c6}.market-orders small{display:block}
+.market-orders button{display:block;min-height:44px;border:0;border-radius:9px;padding:8px 14px;color:white;background:#305b4c;font:inherit;cursor:pointer;margin:5px 0}.market-orders button:disabled{opacity:.6}
+.rw-hud-active .explore-map-nav [data-market-orders]{white-space:normal;line-height:1.1;color:#fff8df;background:#365543}.rw-hud-active .explore-map-nav [data-market-orders][hidden]{display:none}
+.rm-market-pin{position:absolute;z-index:5;transform:translate(-50%,-100%);background:#ffdf80;color:#392d12;border:2px solid #79551a;border-radius:.65em;padding:.4em .65em;font-weight:bold;cursor:pointer}
+
+.economy-tabs{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}.economy-tabs button{background:#ebe8dc;color:#26423b;padding:6px 10px}.economy-tabs button[aria-pressed=true]{background:#315b4f;color:white}.economy-dialog input,.economy-dialog select{max-width:100%;font:inherit;padding:8px;border:1px solid #a09b8a;border-radius:5px}.economy-sign-preview{margin:8px 0;color:#fff2cd;text-align:center;padding:12px;border:4px solid #936e49;border-radius:5px;font-weight:700}.explore-map-nav [data-economy][hidden]{display:none}

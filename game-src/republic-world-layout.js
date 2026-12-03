@@ -138,6 +138,13 @@ export function terrainHeight(x,z,city='jakarta'){
   const carved=shapeWaterBasin(natural,x,z),road=regionalRoadDistance(x,z),keep=smooth((road.distance-road.width/2-2)/5);
   return natural+(carved-natural)*keep;
 }
+export function publicTerrainHeight(x,z,city='jakarta'){
+  const h=terrainHeight(x,z,city);
+  if(h<=0)return h;
+  const edge=Math.max(-143-x,x-298,-162-z,z-462,0);
+  const estate=Math.max(8-x,x-860,260-z,z-462,0);
+  return h*smooth(Math.min(edge,estate)/35);
+}
 export function shoreDistance(x,z){return Math.max(...WORLD_LANDMASSES.map(m=>{const dx=x-m.center.x,dz=z-m.center.z,px=(dx*Math.cos(m.rotation)+dz*Math.sin(m.rotation))/m.radius.x,pz=(-dx*Math.sin(m.rotation)+dz*Math.cos(m.rotation))/m.radius.z;return (coastRadius(Math.atan2(pz,px),m.seed)-Math.hypot(px,pz))*Math.min(m.radius.x,m.radius.z);}));}
 export function regionalRoadDistance(x,z){let nearest={distance:Infinity,width:0},elevation=0;for(const road of WORLD_ROUTES)for(let i=1;i<road.points.length;i++){const distance=distanceToSegment(x,z,road.points[i-1],road.points[i]);if(distance<nearest.distance)nearest={distance,width:road.width};if(distance<=road.width/2)elevation=Math.max(elevation,road.elevation);}return {...nearest,elevation};}
 export function isReservedGround(x,z,city='jakarta'){
@@ -166,7 +173,7 @@ export function citizenWorldPosition(citizen,index){
 
 /** Axis-slide character movement against physical walls, with real step heights. */
 export function moveWorldPosition(position,delta,{colliders=[],surfaces=[],city='jakarta',radius=.27,stepHeight=.28}={}){
-  const next={x:position.x,y:position.y??terrainHeight(position.x,position.z,city),z:position.z};
+  const next={x:position.x,y:position.y??publicTerrainHeight(position.x,position.z,city),z:position.z};
   const floor=(x,z)=>worldFloorHeight(x,z,{surfaces,city});
   const blocked=(x,z,y)=>colliders.some(c=>{
     if(c.minY!==undefined&&y+1.6<c.minY||c.maxY!==undefined&&y>=c.maxY-.035)return false;
@@ -182,4 +189,4 @@ export function moveWorldPosition(position,delta,{colliders=[],surfaces=[],city=
   return next;
 }
 
-export function worldFloorHeight(x,z,{surfaces=[],city='jakarta'}={}){const road=regionalRoadDistance(x,z);return Math.max(terrainHeight(x,z,city)+road.elevation,...surfaces.filter(s=>x>=s.minX&&x<=s.maxX&&z>=s.minZ&&z<=s.maxZ).map(s=>s.y));}
+export function worldFloorHeight(x,z,{surfaces=[],city='jakarta'}={}){const road=regionalRoadDistance(x,z);return Math.max(publicTerrainHeight(x,z,city)+road.elevation,...surfaces.filter(s=>x>=s.minX&&x<=s.maxX&&z>=s.minZ&&z<=s.maxZ).map(s=>s.y));}

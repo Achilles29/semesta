@@ -30,7 +30,7 @@ export function validateScenario(input) {
   if(!text(s.title,100)||!s.title.trim())fail('Judul wajib diisi (maksimal 100 karakter).');
   if(s.notice!==undefined&&!text(s.notice,80))fail('Label produksi maksimal 80 karakter.');
   if(s.template!==undefined&&s.template!=='republic-series')fail('Template tidak dikenal.');
-  if(!['episode','rehearsal'].includes(s.kind)||!['courtyard','studio','republic','construction','development'].includes(s.set))fail('Jenis produksi atau set tidak dikenal.');
+  if(!['episode','rehearsal'].includes(s.kind)||!['courtyard','studio','republic','construction','development','market','gang','warung','gandakan'].includes(s.set))fail('Jenis produksi atau set tidak dikenal.');
   if(!Array.isArray(s.props)||s.props.length>4||s.props.some(p=>!Object.hasOwn(PROPS,p)))fail('Properti tidak dikenal.');
   if(!Array.isArray(s.cast)||s.cast.length<1||s.cast.length>64)fail('Gunakan 1–64 pemeran.');
   const ids=new Set();

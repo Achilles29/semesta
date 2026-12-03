@@ -180,7 +180,7 @@ button().click();await flush();assert.equal(commands.at(-1).action,'install');as
 serverProject={...serverProject,status:'completed',delivered:12,installed:12,version:33};serverPlayer.installation={projectId:base.id,readyAt:clock-1};activity.applySnapshot(state());
 assert.equal(button().hidden,true);assert.equal(activity.consumeInteraction(),false,'Completed projects cannot offer stale installation work');activity.dispose();
 const integration=await readFile(new URL('../game-src/republic-openworld.js',import.meta.url),'utf8');
-assert.match(integration,/syncPresence\(\{fresh:true\}\)/);assert.match(integration,/if\(home\.consumeInteraction\(\)\|\|construction\.consumeInteraction\(\)\).*?else if\(nearby\?\.kind==='player'\)/);
+assert.match(integration,/syncPresence\(\{fresh:true\}\)/);assert.match(integration,/if\(home\.consumeInteraction\(\)\|\|enterBuilding\(\)\|\|construction\.consumeInteraction\(\)\).*?else if\(nearby\?\.kind==='player'\)/);
 assert.match(integration,/construction\.dispose\(\)/);assert.match(integration,/construction\.geometry\.surfaces/);
 await win.happyDOM.close();
 console.log('PASS construction: server-only stages and inventory, complete kit/assembly flow, radius/timer, fresh presence, idempotent retry, paused return, version reconciliation, reload, account race, guest access, floor/collision and disposal.');

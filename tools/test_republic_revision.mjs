@@ -46,9 +46,14 @@ assert.equal(host.querySelectorAll('g[role=button]').length,87); // 48 homes +24
 assert.equal(host.querySelectorAll('[aria-label="Masjid Kerukunan"]').length,1);
 assert.equal((sitePlanSvg({facilities:built}).match(/data-civic-facility=/g)||[]).length,12);
 assert.equal((sitePlanSvg({facilities:[]}).match(/data-civic-facility=/g)||[]).length,0);
-const livia=host.querySelector('[aria-label="Rumah livia"]');livia.dispatchEvent(new Event('click'));assert.ok(host.querySelector('[data-detail]').textContent.includes('C-03'));
+const livia=host.querySelector('[aria-label="Rumah livia"]');livia.dispatchEvent(new Event('click',{bubbles:true}));assert.equal(host.querySelector('[data-placement]').hidden,false,'Map selection must leave the placement inspector open');assert.ok(host.querySelector('[data-detail]').textContent.includes('C-03'));
 openCitizenProposals({apiUrl:'/api'});await new Promise(r=>setImmediate(r));const dialog=document.querySelector('dialog'),form=dialog.querySelector('form');
 for(const [key,value] of Object.entries({title:'Taman bermain',location:'Kampung Perintis',reason:'Ruang bermain anak'}))form.elements[key].value=value;
 form.dispatchEvent(new Event('submit',{cancelable:true}));await new Promise(r=>setImmediate(r));assert.equal(posted.length,1);assert.equal(posted[0].csrfToken,'token');assert.equal(posted[0].citizenId,undefined);assert.match(dialog.textContent,/Usulan diterima/);
-window.dispatchEvent(new CustomEvent('semesta:citizen-change',{detail:{citizen:null}}));assert.equal(document.querySelector('dialog'),null);planner.dispose();win.close();
+window.dispatchEvent(new CustomEvent('semesta:citizen-change',{detail:{citizen:null}}));assert.equal(document.querySelector('dialog'),null);
+let proposalReads=0;globalThis.fetch=async()=>{proposalReads++;if(proposalReads===1)throw new Error('Koneksi terputus');return {ok:true,json:async()=>({csrfToken:'token',proposals:[]})};};
+openCitizenProposals({apiUrl:'/api'});await new Promise(r=>setImmediate(r));const retryDialog=document.querySelector('dialog');
+assert.match(retryDialog.querySelector('[role=status]').textContent,/Koneksi terputus/);assert.equal(retryDialog.querySelector('[type=submit]').disabled,true);
+const retry=[...retryDialog.querySelectorAll('button')].find(button=>button.textContent==='Coba lagi');assert.equal(retry.hidden,false);retry.click();await new Promise(r=>setImmediate(r));assert.equal(retryDialog.querySelector('[type=submit]').disabled,false);
+window.dispatchEvent(new CustomEvent('semesta:citizen-change',{detail:{citizen:null}}));planner.dispose();win.close();
 console.log('PASS server-clock lighting, water/roads, terrain overlap mask, varied canopy, signature homes, canonical admin layers and real proposal UI/session cleanup.');

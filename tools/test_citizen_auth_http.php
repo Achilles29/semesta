@@ -44,15 +44,15 @@ try {
     // Exercise the installed CodeIgniter routing/loader/session, in addition to
     // the isolated concurrency suite. Only this exact temporary account changes.
     list($status,$home)=request_fixture('citizen_home');require_fixture($status===200 && $home['playerId']===$id && $home['mission']['status']==='not_started','Own room reservation missing.');
-    if($connection->query("SHOW TABLES LIKE 'citizen_starter_grants'")->num_rows)require_fixture($home['starter']['balance']===1000 && $home['starter']['tools'][0]['id']==='teaching-kit' && $home['home']['kind']==='subsidy' && $home['home']['unlocked'],'Installed starter grant failed.');
+    if($connection->query("SHOW TABLES LIKE 'citizen_starter_grants'")->num_rows)require_fixture($home['starter']['balance']===100000000 && $home['starter']['bicycle'] && $home['starter']['tools'][0]['id']==='teaching-kit' && $home['home']['kind']==='subsidy' && $home['home']['unlocked'],'Installed starter grant failed.');
     $homeAction=function($action,$extra=array())use(&$home){
         list($status,$result)=request_fixture('citizen_home',array_merge(array('action'=>$action,'requestId'=>'localhome_'.bin2hex(random_bytes(12)),'csrfToken'=>$home['csrfToken']),$extra));
         require_fixture($status===200,'Home action '.$action.' failed (HTTP '.$status.').');$home=$result;return $result;
     };
     request_fixture('citizen_chat',array('action'=>'sync','destination'=>'republic','region'=>'world','x'=>9,'z'=>6));$homeAction('accept_delivery');
     usleep(2100000);
-    request_fixture('citizen_chat',array('action'=>'sync','destination'=>'republic','region'=>'world','x'=>38,'z'=>3));$homeAction('deliver');
-    require_fixture($home['inventory']['welcomePlant']===1 && $home['home']['unlocked'],'Delivery reward missing.');$homeAction('enter_home');
+    request_fixture('citizen_chat',array('action'=>'sync','destination'=>'republic','region'=>'world','x'=>38,'z'=>3));$homeAction('enter_home');$homeAction('deliver');
+    require_fixture($home['inventory']['welcomePlant']===1 && $home['home']['unlocked'],'Delivery reward missing.');
     list($status,$presence)=request_fixture('citizen_chat',array('action'=>'sync','destination'=>'republic','region'=>'world','x'=>38,'z'=>3));require_fixture($status===200 && $presence['privateMode'] && !$presence['canChat'],'Private room still publishes public presence.');
     $homeAction('place_decoration',array('slotId'=>'welcome-shelf'));list($status,$home)=request_fixture('citizen_home');
     require_fixture($home['home']['inside'] && $home['home']['decorationPlaced'] && $home['inventory']['welcomePlant']===0,'Reload did not restore room and shelf.');

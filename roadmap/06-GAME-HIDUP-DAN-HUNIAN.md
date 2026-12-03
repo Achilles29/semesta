@@ -1,5 +1,31 @@
 # Rencana game hidup, rumah warga dan klaim identitas
 
+## Alamat pulang dan kunci, 1 Desember 2026
+
+Warga tiba di depan gedung saat alamat pulangnya JR. Pintu mengizinkan pemilik masuk ke unit di luar jam loket. Balkon, jendela kota dan pelat nomor membedakan unit dari rumah jatah. Jika memiliki beberapa kunci, warga bisa masuk ke unit pilihan dari tab Rumah. Penjualan unit utama mengembalikan alamat penjual ke RS. Warga dapat memilih unit lain miliknya kapan saja. Migrasi pembelian lama memilih nomor unit terkecil jika akun memiliki beberapa unit.
+
+## Unit jual beli JR, 30 November 2026
+
+Unit JR-101 sampai JR-104 dan JR-201 sampai JR-204 beralamat tetap di Balai Hunian & Usaha. Penghuni memperoleh hak dari pembelian yang mencatat ID akun pada unit. Penjual menerima harga yang disepakati dan kunci berikutnya berlaku untuk pembeli. Interior dapat dimasuki lewat loket gedung. Warga dapat berjalan, beristirahat, membaca dan menyeduh teh.
+
+Papan kreatif dan kanopi melekat pada rumah subsidi milik akun. Sejak 1 Desember, pembelian JR memindahkan titik login ke pintu Balai Hunian. Nomor serta hak atas RS tetap melekat ke ID akun. Register 07 tetap menjadi acuan untuk klaim 48 rumah cerita.
+
+**H-12, 26 November 2026.** Griya Republik kini di selatan jalan pasar. Nomor RS memetakan rumah ke petak 24 × 24 m, delapan kolom dan empat gang per blok. Deret depan serta belakang saling menghadap. Blok berikutnya berkembang ke timur dengan akses ke jalan pasar. Gang A–F Kampung Perintis berada di seberang kawasan pertokoan. Pintu masuk, kunjungan, sepeda, fasilitas dan papan alamat mengikuti denah publik.
+
+**H-11, 26 November 2026.** Pintu, jendela depan, papan nama, teras dan arah berjalan ketika keluar mengikuti muka rumah. Dua deret bersisian berbagi jalan depan di tengah. Dua nomor RS berurutan memakai dua sisi pada kolom yang sama agar sejak warga kedua sudah ada tetangga di seberang. Posisi terbit dari Tata Wilayah mengikat ID aset; perpindahan rumah RS melalui admin juga memperbarui pintu yang diperiksa server dan titik rumah pada peta warga aktif. Nomor RS dan 48 alamat Perintis mengikuti identitas masing-masing.
+
+**H-10, 26 November 2026.** Petak RS berukuran 24 × 24 m dengan tapak bangunan 10 × 14 m. Pusat rumah berjarak sekurangnya 24 m, teras menghadap jalur bersama, dan gang utara memiliki lahan yang diratakan. Alamat RS milik akun yang sama mendapat koordinat fisik baru. Nomor, kepemilikan, dekorasi dan progres tetap mengikuti ID. Cadangan pekarangan tersedia untuk fitur peningkatan rumah berikutnya. Aktivitas mengatur posisi tubuh terhadap kasur, kursi dan kompor. Berjalan mengakhiri aktivitas. Sepeda dapat diketuk di dekatnya, dinaiki melalui tombol di atas Lari atau pintasan B, serta dipanggil dari jauh. Saat masuk rumah, sepeda diparkir di teras.
+
+**H-09, 25 November.** Avatar warga berjalan di dalam rumah dengan WASD, panah atau ketukan di lantai. Kamera mengikuti karakter. Ruang tidur, dapur dan ruang duduk memakai perabot dan jalur yang dapat dilewati. Masuk lewat Wisma maupun pintu RS memarkir sepeda di sisi teras RS. Lokasi parkir luar tersimpan per akun di browser dan mengikuti waktu masuk rumah terakhir dari server. Akun menyimpan status baca pesan narator. Pesan alamat baru memiliki kunci sendiri. Ruang tamu pengunjung memakai interior terpisah dari inventaris pemilik. Alamat Perintis mengikuti register 07.
+
+Keputusan H-08. Setiap sesi baru warga berprofil lengkap dimulai di teras RS miliknya. Wisma dan pintu RS membuka interior yang sama. Bawa paket masuk, lalu serahkan di dalam untuk memperoleh tanaman. Pemilik dapat beristirahat, membaca dan menyeduh teh. Papan menampilkan username akun sesuai nomor RS. Tapak 10 × 14 meter mengikuti luas Wisma, dengan sisi pendek menghadap gang agar rumah muat pada alokasi tetap.
+
+## Keputusan hunian subsidi, 25 November 2026
+
+Satu akun warga membentuk satu bangunan publik di Griya Republik. Nomor RS yang terikat pada ID akun menentukan petaknya secara permanen. Penambahan warga atau perubahan nama tidak menggeser alamat lain. Rumah subsidi memakai blok tersendiri di Jakartawa. Register 07 tetap menjadi acuan untuk 48 rumah Perintis dan proses klaimnya.
+
+Warga baru membuka interior pribadi pertama kali dari Wisma. Tanaman hadiah Bu Rani bisa diletakkan di rak yang sama seperti sebelumnya. Saat warga memilih **Keluar ke rumah saya**, ia muncul di depan pintu dengan nomor RS miliknya. Setelah kunjungan pertama, pemilik juga dapat masuk melalui pintu rumah itu. Narator menjelaskan hubungan Wisma, rak dan alamat tujuan di dalam ruangan, lalu menyambut warga di depan rumah.
+
 **Keputusan produk 24 November 2026. Baseline kode: `f719128`.** Dokumen ini menggabungkan ide server yang dikirim pemilik (kehidupan pribadi, saling membutuhkan, kota berubah) dengan prototipe lokal (konstruksi P01, tugas Bu Rani, kamar dan dekorasi), serta permintaan terbaru rumah bagi warga cerita. Ini rancangan pengembangan; fitur rencana tidak otomatis dianggap tersedia.
 
 ## Pengalaman yang ingin diwujudkan

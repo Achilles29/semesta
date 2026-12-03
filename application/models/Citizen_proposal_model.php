@@ -35,7 +35,7 @@ class Citizen_proposal_model extends CI_Model {
                     $this->query('INSERT INTO citizen_proposals (citizen_id,request_id,idea_public_id,payload_hash,created_at) VALUES (?,?,?,?,UTC_TIMESTAMP())',array($id,$values['requestId'],$publicId,$hash));
                 }
             }
-            $rows=$this->query('SELECT i.public_id AS id,i.comment,i.status,p.created_at AS createdAt FROM citizen_proposals p JOIN citizen_ideas i ON i.public_id=p.idea_public_id WHERE p.citizen_id=? ORDER BY p.created_at DESC LIMIT 20',array($id))->result_array();
+            $rows=$this->query('SELECT i.public_id AS id,i.comment,i.status,p.created_at AS createdAt FROM citizen_proposals p JOIN citizen_ideas i ON i.public_id=p.idea_public_id COLLATE utf8mb4_unicode_ci WHERE p.citizen_id=? ORDER BY p.created_at DESC LIMIT 20',array($id))->result_array();
             if(!$this->db->trans_status()||!$this->db->trans_commit())throw new RuntimeException('Commit failed');
             return array('ok'=>TRUE,'replayed'=>$replayed,'proposals'=>$rows);
         }catch(Throwable $e){$this->db->trans_rollback();throw $e;}finally{$this->db->db_debug=$debug;}

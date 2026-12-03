@@ -3,13 +3,13 @@ import {spawnSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 
 const php=process.env.PHP_BINARY || (process.platform==='win32'?'C:/xampp/php/php.exe':'php');
-const views=['overview','avatars','world','shared-world','development','production','objects','ideas','citizens','visitors','settings'];
+const views=['overview','avatars','world','active-map','shared-world','development','production','objects','ideas','citizens','visitors','settings','settings/email','settings/google'];
 const bases=['http://localhost/project/','http://localhost:8080/project/','http://127.0.0.1/project/','http://localhost/','https://example.test/','http://localhost/project/index.php/'];
 const routes=readFileSync('application/config/routes.php','utf8');
 const controller=readFileSync('application/controllers/Admin.php','utf8');
 const layout=readFileSync('application/views/admin.php','utf8');
 for(const view of views){
-  const method=view==='shared-world'?'shared_world':view;
+  const method=view.replace(/[-/]/g,'_');
   assert.ok(routes.includes("$route['admin/"+view+"'] = 'admin/"+method+"';"),view+': dedicated route');
   assert.ok(controller.includes('public function '+method+'()'),view+': dedicated controller action');
   assert.ok(readFileSync('application/views/admin_pages/'+view+'.php','utf8').includes('id="adminView-'+view+'"'),view+': dedicated template');
@@ -41,4 +41,4 @@ assert.match(source,/if\(page==='visitors'\)void initVisitorLogs\(\)/);
 assert.doesNotMatch(source,/initAvatarStudio\(\);mountAdminCityPlanner/);
 const css=readFileSync('game-src/admin.css','utf8');
 assert.match(css,/admin-menu-open \.admin-nav/);
-console.log('PASS admin: 11 distinct routes/actions/views, direct login destination, 6 base URLs, clean sidebar links, page-specific modules and mobile drawer.');
+console.log('PASS admin: 14 distinct routes/actions/views, direct login destination, 6 base URLs, clean sidebar links, page-specific modules and mobile drawer.');

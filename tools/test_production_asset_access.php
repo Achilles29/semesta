@@ -19,16 +19,17 @@ try {
     $manifest = array(
         'game-src/main.js'=>array('file'=>'assets/public-123.js', 'imports'=>array('_shared.js'), 'dynamicImports'=>array('game-src/republic-openworld.js'), 'css'=>array('assets/shared-123.css')),
         'game-src/admin-main.js'=>array('file'=>'assets/admin-123.js', 'imports'=>array('_shared.js'), 'dynamicImports'=>array('game-src/production-studio.js')),
+        'previous-public-release'=>array('file'=>'assets/prior-game.js', 'assets'=>array('assets/prior-world.js','assets/studio-123.js')),
         '_shared.js'=>array('file'=>'assets/shared-123.js'),
         'game-src/republic-openworld.js'=>array('file'=>'assets/world-123.js', 'imports'=>array('_shared.js')),
         'game-src/production-studio.js'=>array('file'=>'assets/studio-123.js', 'imports'=>array('_shared.js'), 'dynamicImports'=>array('_encoder.js')),
         '_encoder.js'=>array('file'=>'assets/encoder-123.js', 'imports'=>array('game-src/production-studio.js')),
     );
     put_fixture('assets/game/.vite/manifest.json', json_encode($manifest));
-    foreach (array('public-123.js','admin-123.js','shared-123.js','world-123.js','studio-123.js','encoder-123.js','shared-123.css','old-studio.js') as $name) put_fixture('assets/game/assets/'.$name, 'fixture');
+    foreach (array('prior-game.js','prior-world.js','public-123.js','admin-123.js','shared-123.js','world-123.js','studio-123.js','encoder-123.js','shared-123.css','old-studio.js') as $name) put_fixture('assets/game/assets/'.$name, 'fixture');
     foreach (array('game-src/production-day2.js','game-src/admin-main.js','game-src/republic-world-layout.js','public/audio/produksi/day-2/clip.wav','assets/game/audio/produksi/day-2/clip.wav','docs/record/source.mp4','docs/script/002-day-2-concept.md') as $path) put_fixture($path, 'fixture');
     $access = new Production_asset_access(array('root'=>$root));
-    foreach (array('public-123.js','shared-123.js','world-123.js','shared-123.css') as $name) {
+    foreach (array('prior-game.js','prior-world.js','public-123.js','shared-123.js','world-123.js','shared-123.css') as $name) {
         $result=$access->resolve('assets/game/assets/'.$name, FALSE);
         check($result['status']===200 && !$result['private'], 'Public/shared graph denied: '.$name);
     }

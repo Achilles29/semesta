@@ -20,7 +20,10 @@ mode='delay';citizen();module.dispose();pending.shift()({ok:true,json:async()=>p
 const snapshot={home:{kind:'subsidy',unlocked:true,inside:false},mission:{status:'not_started',radius:3,clerk:{x:9,z:6},deliveryPoint:{x:38,z:3}}};
 assert.equal(citizenHomeOpportunity({snapshot,position:{x:38,z:3}}).action,'enter_home','Free house accessible before quest');
 assert.equal(citizenHomeOpportunity({snapshot,position:{x:9,z:6}}).action,'accept_delivery','Optional plant quest still accessible');
-snapshot.mission.status='carrying';snapshot.mission.acceptedAt=0;assert.equal(citizenHomeOpportunity({snapshot,position:{x:38,z:3}}).action,'deliver');
+snapshot.mission.status='carrying';snapshot.mission.acceptedAt=0;
+const carrying=citizenHomeOpportunity({snapshot,position:{x:38,z:3}});
+assert.equal(carrying.action,'enter_home','Carry parcel indoors before delivery');
+assert.equal(carrying.carrying,true);
 const house=createCitizenRoomGeometry({kind:'subsidy'});
 for(const name of ['SubsidyYard','LivingFloor','BedroomDivider','KitchenSink','Cooktop','Terrace','WelcomeShelf'])assert.ok(house.root.getObjectByName(name),name);
 house.applyState({decorationPlaced:true});assert.equal(house.plant.visible,true);house.dispose();

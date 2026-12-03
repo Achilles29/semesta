@@ -12,10 +12,10 @@ const panel=mountAdminDevelopment(host,{apiUrl:'http://localhost/project/api',fe
 }});
 await panel.ready;
 assert.equal(host.querySelectorAll('[data-homes] tr').length,48);
-assert.equal(host.querySelectorAll('[data-facilities] article').length,17);
+assert.equal(host.querySelectorAll('[data-facilities] article').length,23);
 assert.match(host.querySelector('[data-facility-status="masjid"]').textContent,/Terbangun/);
 assert.match(host.querySelector('[data-facility-status="pasar"]').textContent,/belum dibangun/);
-assert.match(host.textContent,/1\.000 Koin Republik/);assert.match(host.textContent,/Diberikan sekali/);
+assert.match(host.textContent,/100 juta Koin Republik, sepeda/);assert.match(host.textContent,/Diberikan sekali/);
 assert.match(host.querySelector('[data-status]').textContent,/dunia bersama, hunian\/Wisma/);
 assert.equal(doc.querySelector('[data-database-status]').textContent,'DATABASE TERHUBUNG');
 const input=host.querySelector('input');input.value='demian';input.dispatchEvent(new win.Event('input'));
@@ -25,4 +25,4 @@ mode='error';await panel.load();assert.match(host.textContent,/Sesi admin berakh
 mode='pending';const late=panel.load();panel.dispose();pending({ok:true,json:async()=>({database:true,modules:{}})});await late;assert.equal(host.childElementCount,0);
 const template=readFileSync('application/views/admin.php','utf8');const worldPage=readFileSync('application/views/admin_pages/world.php','utf8');const overviewPage=readFileSync('application/views/admin_pages/overview.php','utf8');assert.doesNotMatch(template,/DATABASE AKTIF|semesta_nyasar|Lihat perubahan tata wilayah langsung/);
 assert.match(worldPage,/bukan siteplan Jakartawa/);assert.match(overviewPage,/republikwkwkwk\.com/);
-await win.happyDOM.close();console.log(`PASS admin concept: 48 reservations vs real accounts, 17 facility statuses from world server, truthful starter status, filter/XSS, errors and disposed-request guard (${requests} requests).`);
+await win.happyDOM.close();console.log(`PASS admin concept: 48 reservations vs real accounts, 23 facility statuses from world server, truthful starter status, filter/XSS, errors and disposed-request guard (${requests} requests).`);

@@ -1,0 +1,46 @@
+{
+  "pasca": {
+    "voiceId": "b50db2127b854791b6e16815c3e9b824",
+    "voiceName": "Alistaire - Authoritative & Articulate",
+    "provider": "HeyGen Voice",
+    "language": "id",
+    "model": "default layanan",
+    "lines": [
+      "Akhirnya ada warga yang ngerti seni.",
+      "Catat dulu. Nama saya tahu, kan?",
+      "Kalau saya bayar sekarang, gambarnya diturunkan?"
+    ],
+    "sourceSha256": "6a814d3a3da8fd1b36fa11010615b2cd04fabfbf4374ee35314066c4defc15ed",
+    "sourceUrl": "https://resource2.heygen.ai/text_to_speech/12fe518ef69b45dca700421fa79ab2ba/b50db2127b854791b6e16815c3e9b824/id=14c293d33b2d4c99bb0e569c38a20060.wav",
+    "takeFile": "docs/record/day-4/pasca-take-1.wav"
+  },
+  "zaine": {
+    "voiceId": "58c327914b8b4da09fea09b0f21564bd",
+    "voiceName": "Budi - Rich & Measured",
+    "provider": "HeyGen Voice",
+    "language": "id",
+    "model": "default layanan",
+    "lines": [
+      "Diam dulu, Pak. Dagunya dari tadi naik terus.",
+      "Pak, seratus lima puluh ribu.",
+      "Tahu, Pak. Biar saya gambar sekalian.",
+      "Diturunkan, Pak."
+    ],
+    "sourceSha256": "bf3c2ef0a17fbabdbe589c214232f4fb00f3f8d86d382495beccea2d67e71588",
+    "sourceUrl": "https://resource2.heygen.ai/text_to_speech/12fe518ef69b45dca700421fa79ab2ba/58c327914b8b4da09fea09b0f21564bd/id=4856991cf96c462ca53e5aed8f3a1f68.wav",
+    "takeFile": "docs/record/day-4/zaine-take-1.wav"
+  },
+  "demian": {
+    "voiceId": "c30ecab014cb4a8d816d07f6b2b625c8",
+    "voiceName": "Brodie - Breezy & Genuine",
+    "provider": "HeyGen Voice",
+    "language": "id",
+    "model": "default layanan",
+    "lines": [
+      "Sebentar, Pak. Saya belum foto."
+    ],
+    "sourceSha256": "136ab22cc54374478e023dfc7f73b2e5c58a1215342688f35d33492430378cce",
+    "sourceUrl": "https://resource2.heygen.ai/text_to_speech/12fe518ef69b45dca700421fa79ab2ba/c30ecab014cb4a8d816d07f6b2b625c8/id=47b612b0b0994b03af7fb15eb7968d0a.wav",
+    "takeFile": "docs/record/day-4/demian-take-1.wav"
+  }
+}
